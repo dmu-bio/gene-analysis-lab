@@ -956,6 +956,11 @@ body.ux2 .teamline .tl-ar{font-size:20px}
   body.ux2 #sc-profweek .dash-tbl td:nth-child(6)::before{content:"학습 ";font-size:12px;font-weight:700;color:var(--tx3)}
   body.ux2 #sc-profweek .dash-tbl td:nth-child(7)::before{content:"미션 ";font-size:12px;font-weight:700;color:var(--tx3)}
 }
+
+body.ux2p .ux-kpi [data-go]{cursor:pointer}
+@media(min-width:960px){
+  body.ux2 #sc-home .ux-cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
+}
 </style>
 </head>
 <body>
@@ -1105,7 +1110,7 @@ var TEST_OPEN_ALL = false;  /* 테스트용 날짜 잠금 해제. 실제 수업/
  *      형식: YYYYMMDDNN(날짜 + 그날 순번 2자리). 숫자가 클수록 새 버전.
  *      배포 전 확인: `python bump_build.py --check` (둘이 다르면 오류로 멈춘다).
  * ========================================================================*/
-var APP_BUILD = "2026120803";
+var APP_BUILD = "2026120804";
 
 /* ==========================================================================
  * 활성 주차 — 지금은 2주차(w02 · 세포배양)만 열려 있다.
@@ -1343,6 +1348,8 @@ var EXEMPT_V2 = true;
 /* 사용성 개편 1판(O-1086): 학생·교수 화면의 새 이동 틀(아래 탭)·홈. false 로 바꾸면 그 역할 화면이 옛 화면과 같다. 되돌리는 스위치(이 줄만 false → bump_build). */
 var UX_V2_STU = true;
 var UX_V2_PROF = true;
+/* 비상 길: 주소에 ?ux=0 이 붙으면 이 탭에서는 두 스위치를 끈 것과 같다(탭을 닫을 때까지). ?ux=1 은 되돌림 */
+try{ var uxQ = location.search + location.hash; if(/[?&#]ux=0(?:&|$)/.test(uxQ)) sessionStorage.setItem("gl_ux_off", "1"); else if(/[?&#]ux=1(?:&|$)/.test(uxQ)) sessionStorage.removeItem("gl_ux_off"); if(sessionStorage.getItem("gl_ux_off") === "1"){ UX_V2_STU = false; UX_V2_PROF = false; } }catch(e){}
 function studentHome(){ return HOME_SPLIT ? "home" : "labs"; }
 function parentScreen(name){
   if(name === "home") return "home";
@@ -8481,8 +8488,11 @@ function boot(){
  *   · 기말 설문 카드·화면·교수 설문 화면은 기존 함수(fsHomeHTML·RENDER.fsurvey·RENDER.fsurveyprof)를 그대로 쓴다.
  *   · 되돌리는 법: 두 상수를 false 로 → bump_build.py → push.
  * ========================================================================*/
-var UX = { tmr:null, evAt:0 };
+var UX = { tmr:null, evAt:0, chromeBad:false };
+/* 새 화면 하나가 오류를 내면 그 화면만 옛 그리기로 내려간다(콘솔에 한 줄). 한 화면의 오류가 설문 진입을 막지 않게 한다. */
+function uxFail(where, e){ try{ if(window.console) console.warn("[ux2] " + where + " 새 화면 오류 → 옛 화면으로: " + (e && e.message ? e.message : e)); }catch(_){} }
 function uxOn(){
+  if(UX.chromeBad) return false;
   var r = state && state.role;
   return r === "prof" ? !!UX_V2_PROF : (r === "student" ? !!UX_V2_STU : false);
 }
@@ -8549,11 +8559,28 @@ function uxPaintChrome(){
   });
 }
 var _uxPaintTop = paintTop;
-paintTop = function(){ _uxPaintTop(); uxPaintChrome(); uxSoon(); };
+function uxChromeOff(){
+  var b = document.body; b.classList.remove("ux2", "ux2p", "hastab");
+  var nav = $("tabbar"); if(nav){ nav.classList.remove("on"); nav.innerHTML = ""; }
+  var chip = $("uxProfChip"); if(chip) chip.style.display = "none";
+  var nt = $("notice"); if(nt) nt.style.display = "";
+  var bb = $("backBtn"); if(bb) bb.style.visibility = "visible";
+  _uxPaintTop();
+}
+paintTop = function(){
+  _uxPaintTop();
+  if(UX.chromeBad){ return; }
+  try{ uxPaintChrome(); }
+  catch(e){
+    UX.chromeBad = true; uxFail("탭·머리줄", e);
+    try{ uxChromeOff(); var rr = RENDER[cur]; if(rr) rr(); }catch(e2){}
+  }
+  uxSoon();
+};
 
 /* ---- 글자 바꾸기(안내 문장의 위치·이름) — 켜졌을 때만. 부록 A 목록 ---- */
 var UX_TEXT = [
-  ["이름·교번으로 확인 대시보드에 들어갑니다", "이름·교번으로 교수 홈에 들어갑니다", "any"],
+  ["이름·교번으로 확인 대시보드에 들어갑니다", "이름·교번과 비밀번호로 교수 홈에 들어갑니다", "any"],
   ["교수님 로그인 — 확인 대시보드입니다.", "교수님 로그인 — 교수 홈입니다.", "on"],
   ["학생 확인 대시보드로", "교수 화면으로", "on"],
   ["교수 확인 화면", "교수 화면", "on"],
@@ -8562,7 +8589,7 @@ var UX_TEXT = [
   ["유전자분석 · 교수 확인", "유전자분석 · 교수", "on"],
   ["조기취업(면제)은 처음 화면의 [학생 명단관리]에서", "조기취업(면제)은 탭 「명단·출력」의 명단에서", "on"],
   ["은 처음 화면의 ", "은 탭 「명단·출력」의 ", "on"],
-  ["「학생 명단관리」에서 명단을", "「명단·출력」 탭의 명단에서 명단을", "on"],
+  ["「학생 명단관리」에서 명단을", "「명단·출력」 탭의 명단에서", "on"],
   ["…대시보드와 같은 기준", "…주차 현황과 같은 기준", "on"],
   ["대시보드와 같은 기준", "주차 현황과 같은 기준", "on"],
   ["대시보드의 [보고서", "주차 현황의 [보고서", "on"],
@@ -8596,6 +8623,9 @@ function uxSegHTML(act){
 }
 function uxApply(){
   UX.tmr = null;
+  try{ uxApply2(); }catch(e){ uxFail("글자 다듬기", e); }
+}
+function uxApply2(){
   if(!(UX_V2_STU || UX_V2_PROF)) return;
   var on = uxOn();
   var roots = [document.getElementById("topbar"), document.getElementById("toast"), document.getElementById("tutorial"), document.getElementById("confirmOv"), document.querySelector("main")];
@@ -8604,7 +8634,8 @@ function uxApply(){
   var act = document.querySelector(".screen.active");
   if(act){
     act.querySelectorAll("button").forEach(function(b){
-      if(/^←/.test((b.textContent || "").trim())) b.classList.add("ux-hide-back");
+      /* 머리줄 [←]와 같은 곳으로 가는 단추만 숨긴다(data-go, #rpBack). 영상 평가 #evBack·보고서 미리보기 #rvBack 처럼 화면 안에서만 뜻이 있는 단추는 둔다 */
+      if(/^←/.test((b.textContent || "").trim()) && (b.hasAttribute("data-go") || b.id === "rpBack")) b.classList.add("ux-hide-back");
     });
     var bw = act.querySelector(".board-wrap");
     if(bw){ var cd = bw.closest(".card"); if(cd) cd.classList.add("ux-hide-card"); }
@@ -8648,8 +8679,10 @@ function uxTodos(){
   }
   /* 4 영상 평가 */
   if(EVAL_FORM && server && team && projectStepOpen("p14")){
-    if(EV.my && EV.my.teams && !EV.my.reason){
-      var left = 0; EV.my.teams.forEach(function(t){ if(!(t.row && t.row.status === "submitted")) left++; });
+    if(EV.my && !EV.my.reason && !Array.isArray(EV.my.teams)){
+      rows.push({ ic:"🎬", t:"영상 평가 상태", d:"확인하지 못했어요 · 눌러서 다시 확인", gray:true, fn:function(){ EV.err = ""; EV.my = null; UX.evAt = 0; RENDER.home(); } });
+    }else if(EV.my && EV.my.teams && !EV.my.reason){
+      var left = 0; EV.my.teams.forEach(function(t){ if(!(t && t.row && t.row.status === "submitted")) left++; });
       if(left > 0) rows.push({ ic:"🎬", t:"영상 평가", d:"아직 평가하지 않은 조가 " + left + "개 있어요", fn:function(){ EV.tid = ""; EV.my = null; EV.err = ""; go("eval"); } });
     }else if(EV.err) rows.push({ ic:"🎬", t:"영상 평가 상태", d:"확인하지 못했어요 · 눌러서 다시 확인", gray:true, fn:function(){ EV.err = ""; EV.my = null; UX.evAt = 0; RENDER.home(); } });
   }
@@ -8721,9 +8754,10 @@ function uxHome(){
     main += '</div>';
     if(!fsOpen) main += fsHomeHTML();
   }
-  h += main;
+  h += '<div class="ux-cols"><div class="ux-c1">' + main + '</div><div class="ux-c2">';
   if(tl && !tlWarn) h += tl;
   if(!scoreDone && score) h += score;
+  h += '</div></div>';
   sc.innerHTML = h;
   sc.querySelectorAll("[data-uxr]").forEach(function(b){
     b.onclick = function(){ var r = shown[+b.getAttribute("data-uxr")]; if(r && r.fn) r.fn(); };
@@ -8795,12 +8829,12 @@ function uxProfHome(){
   var cw = uxCurWeek(), lastOpen = labById(cw), stt = cw ? profWeekStats(cw) : null;
   var lastNo = 1; PROJECT_STEPS.forEach(function(st){ if(projectStepOpen(st.id)) lastNo = st.no; });
   var m = loadWeekOpen(), fsHas = Object.prototype.hasOwnProperty.call(m, "s15"), fsOpen = fsHas && !!m.s15;
-  var fsSub = FSP.res ? ("제출 " + FSP.res.submitted + "/" + FSP.res.target) : "";
+  var fsSub = (FSP.res && isFinite(FSP.res.submitted) && isFinite(FSP.res.target)) ? ("제출 " + FSP.res.submitted + "/" + FSP.res.target) : "";
   h += '<div class="ux-kpi">';
-  h += '<div><span>열린 실습</span><b>' + openLabs.length + '/' + labs.length + '</b><small>' + (lastOpen ? esc(lastOpen.weekLabel || "") + '까지' : '아직 없음') + '</small></div>';
-  h += '<div><span>이번 주 보고서 제출</span><b>' + (stt && stt.prepared && stt.denom ? stt.nSub + '/' + stt.denom : '-') + '</b><small>' + (lastOpen ? esc(lastOpen.weekLabel || "") : '') + '</small></div>';
-  h += '<div><span>프로젝트</span><b>' + lastNo + '단계</b><small>' + (TOPIC_FORM ? (teamLocked() ? '조 편성 확정' : '조 편성 확정 전') : '') + '</small></div>';
-  if(fsAvail()) h += '<div><span>기말 설문</span><b>' + (fsOpen ? '열림' : (fsHas ? '닫힘' : '열기 전')) + '</b><small>' + esc(fsSub) + '</small></div>';
+  h += '<div data-go="proflab" role="button" tabindex="0"><span>열린 실습</span><b>' + openLabs.length + '/' + labs.length + '</b><small>' + (lastOpen ? esc(lastOpen.weekLabel || "") + '까지' : '아직 없음') + '</small></div>';
+  h += '<div data-go="proflab" role="button" tabindex="0"><span>이번 주 보고서 제출</span><b>' + (stt && stt.prepared && stt.denom ? stt.nSub + '/' + stt.denom : '-') + '</b><small>' + (lastOpen ? esc(lastOpen.weekLabel || "") : '') + '</small></div>';
+  h += '<div data-go="profproj" role="button" tabindex="0"><span>프로젝트</span><b>' + lastNo + '단계</b><small>' + (TOPIC_FORM ? (teamLocked() ? '조 편성 확정' : '조 편성 확정 전') : '') + '</small></div>';
+  if(fsAvail()) h += '<div data-go="fsurveyprof" role="button" tabindex="0"><span>기말 설문</span><b>' + (fsOpen ? '열림' : (fsHas ? '닫힘' : '열기 전')) + '</b><small>' + esc(fsSub) + '</small></div>';
   h += '</div>';
   h += '<div class="ux-sh" style="margin:0 2px 8px;display:flex;font-size:16px;font-weight:800">수업 중 바로 하기</div>';
   if(fsAvail()){
@@ -8834,13 +8868,26 @@ function uxProfHome(){
   if($("pdLogout")) $("pdLogout").onclick = logout;
   bindWeekOpen(sc);
   bindGo(sc);
+  sc.querySelectorAll('.ux-kpi [data-go]').forEach(function(d){ d.onkeydown = function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); d.click(); } }; });
 }
 
 (function uxInit(){
-  var _home = RENDER.home; RENDER.home = function(){ if(!uxOn()) return _home.apply(this, arguments); uxHome(); };
-  var _labs = RENDER.labs; RENDER.labs = function(){ _labs.apply(this, arguments); if(uxOn()) uxLabsAfter(); };
-  var _proj = RENDER.project; RENDER.project = function(){ _proj.apply(this, arguments); if(uxOn()) uxProjAfter(); };
-  var _pd = RENDER.profdash; RENDER.profdash = function(){ if(!(uxOn() && state.role === "prof")) return _pd.apply(this, arguments); uxProfHome(); };
+  var _home = RENDER.home; RENDER.home = function(){
+    if(!uxOn()) return _home.apply(this, arguments);
+    try{ uxHome(); }catch(e){ uxFail("홈", e); return _home.apply(this, arguments); }
+  };
+  var _labs = RENDER.labs; RENDER.labs = function(){
+    _labs.apply(this, arguments);
+    if(uxOn()){ try{ uxLabsAfter(); }catch(e){ uxFail("실습 목록", e); _labs.apply(this, arguments); } }
+  };
+  var _proj = RENDER.project; RENDER.project = function(){
+    _proj.apply(this, arguments);
+    if(uxOn()){ try{ uxProjAfter(); }catch(e){ uxFail("프로젝트", e); _proj.apply(this, arguments); } }
+  };
+  var _pd = RENDER.profdash; RENDER.profdash = function(){
+    if(!(uxOn() && state.role === "prof")) return _pd.apply(this, arguments);
+    try{ uxProfHome(); }catch(e){ uxFail("교수 홈", e); return _pd.apply(this, arguments); }
+  };
   if(UX_V2_STU || UX_V2_PROF){
     var chip = document.createElement("button");
     chip.type = "button"; chip.id = "uxProfChip"; chip.textContent = "교수 화면으로";
