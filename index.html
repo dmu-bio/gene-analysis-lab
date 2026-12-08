@@ -363,6 +363,42 @@ th.nw{white-space:nowrap}
 .ev-pt{font-size:15px;margin:0 0 4px}
 .ev-pb{height:9px;border-radius:99px;background:var(--card3);border:1px solid var(--line);overflow:hidden}
 .ev-pb i{display:block;height:100%;background:var(--green)}
+
+/* ---------- 15주차 기말 설문(FINAL_SURVEY, O-1076) ---------- */
+.fs-wrap{margin:0 0 12px}
+.fs-wrap .bigcard{margin-bottom:6px}
+.fs-wrap .fs-again{margin:0}
+.bigcard.bc-fs{border-top:4px solid var(--green)}
+.fs-who{font-size:14px;margin:0 0 8px}
+.fs-intro{white-space:pre-line;font-size:13.5px;line-height:1.6;color:var(--tx2);background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 8px}
+.fs-scale-note{margin:0 0 8px;line-height:1.5}
+.fs-sec{font-size:16px;margin:16px 0 8px}
+.fs-rq{font-style:normal;font-size:11px;font-weight:800;color:var(--tx3);border:1px solid var(--line2);border-radius:999px;padding:1px 7px;margin-left:4px;white-space:nowrap}
+.fs-it.miss{border-color:var(--red);box-shadow:0 0 0 2px rgba(200,40,40,.18)}
+.fs-it.miss .fs-rq{color:var(--red);border-color:var(--red)}
+.fs-sc{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.fs-s5{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;min-height:68px;padding:8px 2px 6px;border:2px solid var(--line2);border-radius:12px;background:var(--card2);color:var(--tx);font:inherit;cursor:pointer;transition:background .12s,border-color .12s,transform .08s}
+.fs-s5 b{font-size:18px;line-height:1.1}
+.fs-s5 span{font-size:11.5px;line-height:1.25;text-align:center;word-break:keep-all;overflow-wrap:anywhere;color:var(--tx2)}
+.fs-s5:active{transform:scale(.96);background:var(--card3)}
+.fs-s5.on{border-color:var(--mint);background:var(--mintdk);box-shadow:inset 0 0 0 1px var(--mint)}
+.fs-s5.on b,.fs-s5.on span{color:var(--mint);font-weight:800}
+.fs-ta{width:100%;box-sizing:border-box;border:2px solid var(--line2);border-radius:12px;padding:10px 12px;font:inherit;font-size:15px;line-height:1.5;background:var(--card2);color:var(--tx);resize:vertical}
+.fs-ta:focus{outline:none;border-color:var(--mint)}
+.fs-done .ev-big{color:var(--green)}
+.fs-dl{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.fs-dl input{flex:1 1 180px;min-width:0;font:inherit;padding:8px;border:1px solid var(--line2);border-radius:10px}
+.fs-cnt{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 10px;text-align:center}
+.fs-cnt div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 2px}
+.fs-cnt b{display:block;font-size:22px;line-height:1.1}
+.fs-cnt span{font-size:12px;color:var(--tx2)}
+.fs-row{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:0 0 5px;font-size:14.5px}
+.fs-nm{flex:1 1 140px;min-width:0}
+.fs-nm small{color:var(--tx3)}
+.fs-tm{font-size:12.5px;color:var(--tx2)}
+.fs-pt{font-weight:800;margin-left:auto}
+.fs-pt.pend{font-weight:600;font-size:12.5px;color:var(--amber)}
+@media (prefers-reduced-motion: reduce){ .fs-s5{transition:none} .fs-s5:active{transform:none} }
 .ev-trow{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 6px;cursor:pointer;min-height:44px}
 .ev-trow:active{background:var(--card3)}
 .ev-t1{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:15px}
@@ -818,6 +854,8 @@ details.tf-mine summary{cursor:pointer;font-weight:700}
     <section id="sc-topicsprof" class="screen"></section>
     <section id="sc-eval"     class="screen"></section>
     <section id="sc-evalprof" class="screen"></section>
+    <section id="sc-fsurvey"  class="screen"></section>
+    <section id="sc-fsurveyprof" class="screen"></section>
     <section id="sc-labs"     class="screen active"></section>
     <section id="sc-lobby"    class="screen"></section>
     <section id="sc-team"     class="screen"></section>
@@ -928,7 +966,7 @@ var TEST_OPEN_ALL = false;  /* 테스트용 날짜 잠금 해제. 실제 수업/
  *      형식: YYYYMMDDNN(날짜 + 그날 순번 2자리). 숫자가 클수록 새 버전.
  *      배포 전 확인: `python bump_build.py --check` (둘이 다르면 오류로 멈춘다).
  * ========================================================================*/
-var APP_BUILD = "2026111701";
+var APP_BUILD = "2026120801";
 
 /* ==========================================================================
  * 활성 주차 — 지금은 2주차(w02 · 세포배양)만 열려 있다.
@@ -1169,6 +1207,8 @@ function parentScreen(name){
   if(TOPIC_FORM && name === "topic") return "project";
   if(TOPIC_FORM && name === "topicsprof") return PROF_SPLIT ? "profproj" : "profdash";
   if(name === "eval") return "project";
+  if(name === "fsurvey") return "home";
+  if(name === "fsurveyprof") return "profdash";
   if(name === "evalprof") return PROF_SPLIT ? "profproj" : "profdash";
   if(PROF_SPLIT && (name === "proflab" || name === "profproj")) return "profdash";
   if(PROF_SPLIT && name === "profweek") return "proflab";
@@ -1766,9 +1806,11 @@ function MISSION_REASON(){ return (POOL && POOL.info && POOL.info.mission && POO
 /* ==========================================================================
  * checkContent() — 로드 시 자동 실행되는 자체 검증 (새 화면·pool 반영)
  * ========================================================================*/
-var SCREENS = ["home","project","topic","topicsprof","eval","evalprof","labs","lobby","team","report","learn","lquiz","mission","notes","growth","summary","profdash","proflab","profproj","profweek","roster","outputs"];
+var SCREENS = ["home","project","topic","topicsprof","eval","evalprof","fsurvey","fsurveyprof","labs","lobby","team","report","learn","lquiz","mission","notes","growth","summary","profdash","proflab","profproj","profweek","roster","outputs"];
 var NAV_EDGES = {
-  home:     ["labs","project","team","profdash"],
+  home:     ["labs","project","team","profdash","fsurvey"],
+  fsurvey:  ["home"],
+  fsurveyprof: ["profdash"],
   project:  ["team","home","topic","eval"],
   eval:     ["project"],
   evalprof: ["profproj","profdash"],
@@ -1784,7 +1826,7 @@ var NAV_EDGES = {
   notes:    ["lquiz","lobby"],
   growth:   ["lobby","notes"],
   summary:  ["lobby"],
-  profdash: ["labs","home","report","lobby","roster","outputs","topicsprof","proflab","profproj"],
+  profdash: ["labs","home","report","lobby","roster","outputs","topicsprof","proflab","profproj","fsurveyprof"],
   proflab:  ["profweek","profdash"],
   profweek: ["proflab","profdash","report"],
   profproj: ["topicsprof","evalprof","profdash"],
@@ -1995,6 +2037,8 @@ var REPORT_PENDING = null, REPORT_LATEST = {}, REPORT_TOK = 0;
 var PHOTO_PROC = {}, PHOTO_PROC_N = 0;
 function flushReportPending(){ var p = REPORT_PENDING; REPORT_PENDING = null; if(p && p.flush){ try{ p.flush(); }catch(e){} } }
 function go(name, push){
+  if(name === "fsurveyprof" && cur !== "fsurveyprof" && typeof FSP !== "undefined") FSP.res = null;   /* 기말 설문 현황: 들어갈 때마다 서버에서 새로 받는다 */
+  if(name === "fsurvey" && cur !== "fsurvey" && typeof FS !== "undefined"){ FS.my = null; FS.err = ""; }   /* 들어갈 때마다 열림 상태를 새로 읽는다(입력 중이던 답은 그대로) */
   if(name === "evalprof" && cur !== "evalprof" && typeof EVP !== "undefined") EVP.res = null;   /* 14주 평가 현황: 들어갈 때마다 서버에서 새로 받는다(오래된 값이 안 보이게) */
   if(SCREENS.indexOf(name) < 0){ if(window.console) console.error("정의되지 않은 화면: " + name); return; }
   if(TOPIC_FORM && tfOnNav(name, push) === false) return;   /* O-0635: 주제 선정서에서 나갈 때 저장·확인 */
@@ -2024,6 +2068,8 @@ var TITLES = {
   topicsprof: "주제 선정서 현황",
   eval: "영상 평가",
   evalprof: "영상 평가 현황",
+  fsurvey: "기말 설문",
+  fsurveyprof: "기말 설문 현황",
   labs: HOME_SPLIT ? "실습" : "유전자분석",
   lobby: "실습 허브",
   team: "우리 조",
@@ -2088,7 +2134,7 @@ function paintTop(){
   $("tbSub").textContent = who;
   $("backBtn").style.visibility = (cur === "home" || cur === "profdash" || (cur === "labs" && !HOME_SPLIT)) ? "hidden" : "visible";
   $("notice").innerHTML = "<b>" + esc(notice) + "</b>";
-  $("notice").style.display = (cur === "home" || cur === "project" || cur === "team" || cur === "topic" || cur === "topicsprof" || cur === "eval" || cur === "evalprof" || (PROF_SPLIT && (cur === "profdash" || cur === "proflab" || cur === "profproj"))) ? "none" : "";   /* O-0635: 성적 반영 안내 띠는 실습·미션 화면용 — 처음 화면·프로젝트·우리 조에서는 숨김 */
+  $("notice").style.display = (cur === "home" || cur === "project" || cur === "team" || cur === "topic" || cur === "topicsprof" || cur === "eval" || cur === "evalprof" || cur === "fsurvey" || cur === "fsurveyprof" || (PROF_SPLIT && (cur === "profdash" || cur === "proflab" || cur === "profproj"))) ? "none" : "";   /* O-0635: 성적 반영 안내 띠는 실습·미션 화면용 — 처음 화면·프로젝트·우리 조에서는 숨김 */
 
   /* HUD 아바타 — 항상 연구원 동그래. 한 번만 그린다. */
   if(!coliMiniPainted){ $("coliMini").innerHTML = coli("idle", "static"); coliMiniPainted = true; }
@@ -2109,6 +2155,9 @@ function paintTop(){
   }else if(cur === "eval" || cur === "evalprof"){
     if(bar) bar.style.width = "0%";
     if(bl) bl.textContent = "영상 평가";
+  }else if(cur === "fsurvey" || cur === "fsurveyprof"){
+    if(bar) bar.style.width = "0%";
+    if(bl) bl.textContent = "기말 설문";
   }else if(cur === "profdash"){
     if(bar) bar.style.width = "0%";
     if(bl) bl.textContent = "확인";
@@ -2333,6 +2382,7 @@ function scoreCardHTML(){
 /* 로그아웃 — 세션을 지우고 로그인 화면으로. 진도·보고서는 기기에 그대로 남는다. */
 function logout(){
   if(TOPIC_FORM) tfReset();   /* O-0635 */
+  if(FINAL_SURVEY){ fsDraftFlush(); fsReset(); }   /* O-1076: 앞 학생의 설문 입력이 다음 학생에게 남지 않게 */
   flushReportPending();   /* O-0074 N1: 로그아웃 전에 대기 중 자동저장을 먼저 끝낸다(출입증이 지워지기 전) */
   REPORT_LATEST = {};
   clearSession();
@@ -2568,6 +2618,9 @@ RENDER.home = function(){
   /* 조가 있는 학생의 「우리 조」 한 줄 */
   if(tl && !warnTop) h += tl;
 
+  /* 15주차 기말 설문(O-1076) */
+  if(FINAL_SURVEY && !isProf) h += fsHomeHTML();
+
   /* 내 점수(맨 아래) */
   h += scoreCardHTML();
 
@@ -2579,6 +2632,7 @@ RENDER.home = function(){
     go("project");
   };
   if($("homeLogout")) $("homeLogout").onclick = logout;
+  if(FINAL_SURVEY && !isProf) fsBindHome(sc);
   if($("scoreRetry")) $("scoreRetry").onclick = function(){ scoresLoad(true); RENDER.home(); };
   bindGo(sc);
 };
@@ -4428,7 +4482,7 @@ function renderReportPreview(sc, R, def){
 var PROF_UI = { mgr:false };
 /* 지금 보고 있는 교수 화면을 다시 그린다(열기/닫기·기한 저장 뒤에 처음 화면으로 튀지 않게) */
 function profRefresh(){
-  if(["profdash","proflab","profproj","profweek","evalprof"].indexOf(cur) >= 0 && RENDER[cur]) RENDER[cur]();
+  if(["profdash","proflab","profproj","profweek","evalprof","fsurveyprof"].indexOf(cur) >= 0 && RENDER[cur]) RENDER[cur]();
 }
 function profReportBack(){ return PROF_SPLIT ? "profweek" : "profdash"; }
 function deadlineShort(d){ var p = kstParts(d); return p.mo + '/' + p.d + ' ' + pad2(p.h) + ':' + pad2(p.mi); }
@@ -4488,7 +4542,11 @@ function bindWeekOpen(sc){
       var to = b.getAttribute("data-to") === "1";       /* true=열기, false=닫기 */
       var l = labById(wid), pst = projectStepById(wid);
       var wlabel = pst ? ("프로젝트 " + pst.no + "단계(" + pst.wk + ")") : ((l && (l.weekLabel || wid)) || wid);
-      var msg = pst
+      if(wid === "s15") wlabel = "15주차 기말 설문";
+      var msg = wid === "s15"
+        ? (to ? "15주차 기말 설문을 지금 학생에게 엽니다.\n학생은 처음 화면의 [다시 확인]을 누르거나 새로고침하면 보여요. 여시겠습니까?"
+              : "15주차 기말 설문을 닫습니다.\n이미 낸 응답은 그대로 남고, 못 낸 학생은 더 낼 수 없어요. 닫은 뒤 미제출은 기말 0점으로 보여요. 닫으시겠습니까?")
+        : pst
         ? (to ? wlabel + " 을(를) 지금 학생에게 엽니다.\n학생 화면의 프로젝트에서 이 단계가 열린 것으로 보입니다(학생은 새로고침 후 반영). 여시겠습니까?"
               : wlabel + " 을(를) 닫습니다(비공개).\n학생 화면에서 다시 「수업 시간에 열어 드려요」로 보입니다." + (PROF_SPLIT ? "\n※ 학생이 작성 중일 수 있어요." : "") + " 닫으시겠습니까?")
         : to
@@ -4499,6 +4557,7 @@ function bindWeekOpen(sc){
         if(window.GLR && GLR.on) GLR.syncWeekOpen(m);
         toast(wlabel + (to ? " 을 열었습니다." : " 을 닫았습니다."));
         profRefresh();
+        if(wid === "s15") setTimeout(function(){ if(cur === "fsurveyprof") fspLoad(function(){ if(cur === "fsurveyprof") RENDER.fsurveyprof(); }); }, 1500);   /* 서버가 값을 받은 뒤 「서버 기준」 줄을 새로 읽는다 */
       }, { yes: to ? "열기" : "닫기" });
     };
   });
@@ -4868,6 +4927,8 @@ function profHome(){
   h += '<button class="bigcard bc-proj" type="button" id="pdProj"><div class="bc-ic" aria-hidden="true">🎬</div><div class="bc-t">팀프로젝트</div>';
   h += '<p class="bc-d">조 편성 확정 · 단계 열기/닫기 · 주제 선정서 현황</p><span class="bc-st ' + pc + '">' + esc(pt) + '</span></button>';
 
+  if(FINAL_SURVEY) h += fsProfCardHTML();   /* O-1076 */
+
   /* ── 공통 도구 ── */
   h += '<div class="small" style="margin:16px 0 6px"><b>공통 도구</b></div>';
   h += '<button class="btn sm ghost center" type="button" data-go="' + studentHome() + '">🧑‍🎓 학생 화면 미리보기</button>';
@@ -4877,6 +4938,7 @@ function profHome(){
 
   sc.innerHTML = h;
   $("pdProj").onclick = function(){ go("profproj"); };
+  if($("pdFs")) $("pdFs").onclick = function(){ go("fsurveyprof"); };
   $("pdLab").onclick = function(){ go("proflab"); };
   if($("pdLogout")) $("pdLogout").onclick = logout;
   bindGo(sc);
@@ -5325,6 +5387,360 @@ RENDER.evalprof = function(){
   };
   if($("evpOpenAgain")) $("evpOpenAgain").onclick = function(){
     askConfirm("마감을 풀고 학생이 다시 평가·수정할 수 있게 합니다. 풀까요?", function(){ setDl(false); toast("마감을 풀었어요."); RENDER.evalprof(); }, { yes:"마감 풀기", yesClass:"primary" });
+  };
+};
+
+/* ==========================================================================
+ * 📝 15주차 기말 설문 (지시: 2026-12-08 O-1076, 설계 DESIGN_v1)
+ *   · FINAL_SURVEY=false 로 바꾸면 이 기능 전체가 꺼진다(처음 화면 카드·교수 카드 모두 숨김). 서버 표·함수는 그대로 두어도 무해하다. 되돌리는 스위치(이 줄만 false → bump_build).
+ *   · 학생: 설문을 열어 답하고 제출 → 참여로 기록(기말 10점 인정). 한 번 제출하면 고칠 수 없다. 조기 취업(면제) 학생은 설문 대상이 아니다.
+ *   · 점수는 학생 화면에 보이지 않는다(제출 완료만). 점수 열은 교수 화면에만 있다(제출 10 · 면제 10 · 마감 뒤 미제출 0).
+ *   · 저장은 서버 함수(RPC gl_final_*)로만 한다. 서버가 받았다고 확인한 뒤에만 「제출했어요」를 보인다. 학번은 보내지 않고 서버가 로그인 토큰에서만 읽는다.
+ *   · 문항은 서버 gl_app_meta.final_survey(JSON) — 앱은 문항 내용을 모른다. 유형: scale5(5점) · choice(하나 고르기) · text(서술).
+ *   · 열기/닫기는 week_open 의 s15 키, 마감 시각은 report_deadline 의 s15 키(둘 다 기존 맵 재사용).
+ *   · 같은 폰에서 학생이 바뀔 때: 입력 상태(FS)는 학번과 함께 보관 → 화면에 들어올 때마다 학번이 다르면 비우고, 로그아웃에서도 비운다. 이 폰 임시저장 열쇠에도 학번이 들어간다.
+ * ========================================================================*/
+var FINAL_SURVEY = true;
+var FS_LABELS = ["매우 그렇지 않다", "그렇지 않다", "보통이다", "그렇다", "매우 그렇다"];
+var FS_TEXT_MAX = 1000;
+var FS_TOK = 0;                      /* 로그아웃·학생 교체마다 올린다 — 늦게 도착한 서버 응답이 새 사람 화면을 건드리지 않게 */
+function fsNew(){ return { who:"", my:null, err:"", loading:false, ans:{}, ansFor:"", miss:{}, busy:false, autoT:null, items:[] }; }
+var FS = fsNew();
+var FSP = { res:null, err:"", loading:false, pollT:null };
+var FS_MSG = {
+  auth:"로그인이 만료됐어요. 다시 로그인해 주세요.", closed:"설문이 마감됐거나 아직 열리지 않았어요.", exempt:"조기 취업 학생은 설문 대상이 아닙니다.",
+  not_roster:"명단에서 학생을 찾지 못했어요. 교수님께 말씀해 주세요.", no_survey:"문항이 아직 준비되지 않았어요.",
+  incomplete:"답하지 않은 필수 문항이 있어요.", bad_answer:"고른 값이 올바르지 않아요. 앱을 새로고침해 주세요."
+};
+function fsAvail(){ return FINAL_SURVEY && !!((window.GLR && GLR.on) || window.FS_TEST_RPC); }
+function fsRpc(name, body){ if(window.FS_TEST_RPC) return window.FS_TEST_RPC(name, body); return GLR.rpc(name, body); }
+function fsWho(){ return state ? (state.role === "prof" ? "prof" : String(state.studentId || "")) : ""; }
+/* 입력 중이던 메모리 상태를 한꺼번에 비운다 — 로그아웃·학생 교체 때 앞 사람의 답이 뒤 사람에게 남지 않게(저장된 임시저장은 그 사람 열쇠에 그대로) */
+function fsReset(){ if(FS.autoT){ clearTimeout(FS.autoT); } FS_TOK++; FS = fsNew(); }
+function fsGuard(){ var w = fsWho(); if(FS.who !== w){ fsReset(); FS.who = w; } }
+function fsErrText(err){
+  if(err && err.kind === "net") return "지금 접속이 되지 않아요. 잠시 뒤 다시 해 주세요.";
+  if(err && err.kind === "auth") return "로그인이 만료됐어요. 다시 로그인해 주세요.";
+  var m = String((err && err.msg) || ""); if(/gl_final|function|does not exist|schema cache|PGRST202/i.test(m) || (err && err.status === 404)) return "설문 화면은 아직 준비 중이에요. 수업 시간에 안내해 드릴게요.";
+  return "불러오지 못했어요. 잠시 뒤 다시 해 주세요.";
+}
+function fsItems(sv){
+  var out = [];
+  ((sv && sv.sections) || []).forEach(function(s){
+    (s.items || []).forEach(function(it){ out.push({ sec:s.title || "", id:String(it.id), type:it.type, text:it.text || "", req:!!it.req, options:Array.isArray(it.options) ? it.options : [] }); });
+  });
+  return out;
+}
+function fsOk(it, v){
+  if(it.type === "scale5") return typeof v === "number" && v >= 1 && v <= 5 && Math.floor(v) === v;
+  if(it.type === "choice") return typeof v === "string" && it.options.indexOf(v) >= 0;
+  return typeof v === "string" && v.trim().length > 0;
+}
+function fsAnsweredN(){ var n = 0; (FS.items || []).forEach(function(it){ if(fsOk(it, FS.ans[it.id])) n++; }); return n; }
+/* ---- 이 폰에 임시저장(열쇠에 학번). 서버가 받았다고 확인한 뒤에만 지운다 ---- */
+function fsDraftKey(){ return "dmu_gene_fsurvey_" + FS.who; }
+function fsDraftLoad(items){
+  var a = {};
+  try{
+    var o = JSON.parse(localStorage.getItem(fsDraftKey()) || "null");
+    if(o && o.ans) items.forEach(function(it){ var v = o.ans[it.id]; if(v != null && (fsOk(it, v) || (it.type === "text" && typeof v === "string"))) a[it.id] = v; });
+  }catch(e){}
+  return a;
+}
+function fsDraftSave(){ if(!FS.who || FS.who === "prof") return; try{ localStorage.setItem(fsDraftKey(), JSON.stringify({ ans:FS.ans, at:Date.now() })); }catch(e){} }
+function fsDraftSoon(){ if(FS.autoT) clearTimeout(FS.autoT); var t = FS_TOK; FS.autoT = setTimeout(function(){ if(t === FS_TOK) fsDraftSave(); }, 1000); }
+function fsDraftFlush(){ if(FS.autoT){ clearTimeout(FS.autoT); FS.autoT = null; } if(FS.ansFor && FS.ansFor === FS.who) fsDraftSave(); }
+function fsDraftClear(){ try{ localStorage.removeItem(fsDraftKey()); }catch(e){} }
+function fsLoadMy(done){
+  fsGuard(); if(FS.loading) return; FS.loading = true; var tok = FS_TOK;
+  fsRpc("gl_final_my", {}).then(function(res){
+    if(tok !== FS_TOK) return; FS.loading = false;
+    if(res && res.ok){ FS.my = res; FS.err = ""; }
+    else{ FS.my = null; FS.err = FS_MSG[res && res.code] || "불러오지 못했어요. 잠시 뒤 다시 해 주세요."; }
+    if(done) done();
+  }, function(err){ if(tok !== FS_TOK) return; FS.loading = false; FS.my = null; FS.err = fsErrText(err); if(done) done(); });
+}
+function fsRepaint(){ if(cur === "fsurvey" && RENDER.fsurvey) RENDER.fsurvey(); else if(cur === "home" && RENDER.home) RENDER.home(); }
+function fsRecheck(msg){
+  FS.my = null; FS.err = "";
+  fsLoadMy(function(){ fsRepaint(); if(msg) toast(FS.err ? FS.err : msg); });
+  fsRepaint();
+}
+/* ---- 처음 화면 카드(학생) ---- */
+function fsHomeHTML(){
+  if(!fsAvail() || !state || state.role !== "student") return "";
+  fsGuard();
+  var my = FS.my, early = meIsEarly() || !!(my && my.status === "exempt");
+  if(!my && !FS.loading && !FS.err && !early) setTimeout(function(){ fsLoadMy(fsRepaint); }, 0);
+  var t, c = "x", off = false, again = true;
+  if(early){ t = "조기 취업 학생은 설문 대상이 아닙니다"; c = "x"; off = true; again = false; }
+  else if(FS.err){ t = "확인하지 못했어요"; c = "a"; }
+  else if(!my){ t = "확인하는 중…"; }
+  else if(my.status === "submitted"){ t = "제출 완료 ✓"; c = "g"; again = false; }
+  else if(my.status === "not_roster"){ t = "명단에서 찾지 못했어요"; c = "a"; off = true; }
+  else if(my.status === "no_survey"){ t = "문항을 준비하고 있어요"; }
+  else if(my.phase === "before"){ t = "수업 시간에 열어 드려요"; }
+  else if(my.phase === "open"){ t = "지금 참여할 수 있어요"; c = "g"; }
+  else{ t = "마감됐어요 · 교수님께 말씀해 주세요"; c = "a"; }
+  var h = '<div class="fs-wrap"><button class="bigcard bc-fs' + (off ? ' off' : '') + '" type="button" id="fsGo"' + (off ? ' aria-disabled="true"' : '') + '><div class="bc-ic" aria-hidden="true">📝</div><div class="bc-t">15주차 기말 설문</div>';
+  h += '<p class="bc-d">' + (early ? '' : '한 학기 수업을 돌아보는 설문이에요 · 끝까지 제출하면 기말 활동으로 인정돼요') + '</p><span class="bc-st ' + c + '">' + esc(t) + '</span></button>';
+  if(again) h += '<button class="btn sm ghost center fs-again" type="button" id="fsAgain">다시 확인</button>';
+  return h + '</div>';
+}
+function fsBindHome(sc){
+  var g = sc.querySelector("#fsGo"), a = sc.querySelector("#fsAgain");
+  if(g) g.onclick = function(){
+    if(g.getAttribute("aria-disabled") === "true"){ toast(meIsEarly() ? "조기 취업 학생은 설문 대상이 아닙니다." : "지금은 열 수 없어요."); return; }
+    if(FS.my && FS.my.phase === "before" && FS.my.status === "none"){ toast("아직 열리지 않았어요. 수업 시간에 교수님이 열어 드려요."); return; }
+    go("fsurvey");
+  };
+  if(a) a.onclick = function(){ fsRecheck("열림 상태를 새로 확인했어요."); };
+}
+/* ---- 학생 설문 화면 ---- */
+function fsSecHTML(items){
+  var h = "", lastSec = null, n = 0;
+  items.forEach(function(it){
+    n++;
+    if(it.sec !== lastSec){ lastSec = it.sec; h += '<h3 class="fs-sec">' + esc(it.sec) + '</h3>'; }
+    var v = FS.ans[it.id];
+    h += '<div class="ev-crit fs-it' + (FS.miss[it.id] ? ' miss' : '') + '" data-fsit="' + esc(it.id) + '"><div class="ev-ct"><span class="ev-cn">' + n + '</span><span>' + esc(it.text) +
+         ' <i class="fs-rq">' + (it.req ? '필수' : '선택') + '</i></span></div>';
+    if(it.type === "scale5"){
+      h += '<div class="fs-sc" role="group" aria-label="1점에서 5점">';
+      for(var k = 1; k <= 5; k++){
+        h += '<button type="button" class="fs-s5' + (v === k ? ' on' : '') + '" data-fs5="' + esc(it.id) + '" data-v="' + k + '" aria-pressed="' + (v === k ? 'true' : 'false') + '"><b>' + k + '</b><span>' + esc(FS_LABELS[k - 1]) + '</span></button>';
+      }
+      h += '</div>';
+    }else if(it.type === "choice"){
+      it.options.forEach(function(op, i){
+        var on = v === op;
+        h += '<button type="button" class="ev-opt' + (on ? ' on' : '') + '" data-fsch="' + esc(it.id) + '" data-i="' + i + '" aria-pressed="' + (on ? 'true' : 'false') + '"><span class="ev-tx">' + esc(op) + '</span></button>';
+      });
+    }else{
+      h += '<textarea class="fs-ta" rows="4" maxlength="' + FS_TEXT_MAX + '" data-fst="' + esc(it.id) + '" placeholder="자유롭게 적어 주세요">' + esc(typeof v === "string" ? v : "") + '</textarea>';
+    }
+    h += '</div>';
+  });
+  return h;
+}
+function fsPaintProg(){
+  var items = FS.items || [], N = items.length, n = fsAnsweredN();
+  var reqLeft = items.filter(function(it){ return it.req && !fsOk(it, FS.ans[it.id]); }).length;
+  var pt = $("fsPt"), pi = $("fsPi");
+  if(pt) pt.innerHTML = '<b>' + n + '</b>/' + N + ' 답함' + (reqLeft ? ' <span class="small">· 필수 ' + reqLeft + '개 남음</span>' : ' <span class="small">· 제출할 수 있어요</span>');
+  if(pi) pi.style.width = (N ? Math.round(n * 100 / N) : 0) + '%';
+  var b = $("fsSubmit"); if(b){ b.disabled = !!FS.busy; b.textContent = FS.busy ? "보내는 중…" : "제출하기"; }
+}
+function fsAfterAnswer(id){
+  if(FS.miss[id]){ delete FS.miss[id]; var el = document.querySelector('[data-fsit="' + id + '"]'); if(el) el.classList.remove("miss"); }
+  fsPaintProg(); fsDraftSoon();
+}
+function fsStateCard(back, msg, again, cls){
+  return back + '<div class="tf-note ' + (cls || '') + '">' + msg + '</div>' + (again ? '<button class="btn sm center" type="button" id="fsRetry">다시 확인</button>' : '');
+}
+RENDER.fsurvey = function(){
+  var sc = $("sc-fsurvey"); if(!sc) return;
+  var back = '<button class="btn sm ghost" type="button" data-go="home" style="margin-bottom:10px;text-align:left">← 처음 화면으로</button>';
+  function done(){ bindGo(sc); var r = sc.querySelector("#fsRetry"); if(r) r.onclick = function(){ fsRecheck("새로 확인했어요."); }; }
+  if(!fsAvail() || !state || state.role !== "student"){ sc.innerHTML = back + '<div class="tf-note">학생 로그인에서 볼 수 있어요.</div>'; done(); return; }
+  fsGuard();
+  if(!FS.my){
+    if(FS.err){ sc.innerHTML = fsStateCard(back, esc(FS.err), true, "red"); done(); return; }
+    sc.innerHTML = back + '<div class="tf-note">설문을 확인하는 중이에요…</div>'; done();
+    fsLoadMy(function(){ if(cur === "fsurvey") RENDER.fsurvey(); });
+    return;
+  }
+  var my = FS.my, st = my.status;
+  if(meIsEarly() || st === "exempt"){ sc.innerHTML = fsStateCard(back, '<b>조기 취업 학생은 설문 대상이 아닙니다.</b>', false); done(); return; }
+  if(st === "submitted"){
+    var when = "";
+    if(my.submitted_at){ var d = new Date(my.submitted_at); if(!isNaN(d.getTime())){ var p = kstParts(d); when = '<div class="small" style="margin-top:6px">' + p.mo + '월 ' + p.d + '일 ' + pad2(p.h) + ':' + pad2(p.mi) + ' 제출</div>'; } }
+    sc.innerHTML = back + '<div class="ev-head fs-done"><div class="ev-big">✓</div><div class="ev-hs"><b>제출 완료</b><br>응답해 주셔서 고마워요. 제출한 답은 고칠 수 없어요.' + when + '</div></div>';
+    done(); return;
+  }
+  if(st === "not_roster"){ sc.innerHTML = fsStateCard(back, esc(FS_MSG.not_roster), false, "amber"); done(); return; }
+  if(st === "no_survey"){ sc.innerHTML = fsStateCard(back, esc(FS_MSG.no_survey), true); done(); return; }
+  if(my.phase === "before"){ sc.innerHTML = fsStateCard(back, '아직 열리지 않았어요. 수업 시간에 교수님이 열어 드려요.', true); done(); return; }
+  if(my.phase !== "open" || !my.survey){ sc.innerHTML = fsStateCard(back, '설문이 마감됐어요. 교수님께 말씀해 주세요.', true, "amber"); done(); return; }
+  /* ---- 입력 화면 ---- */
+  var sv = my.survey, items = fsItems(sv); FS.items = items;
+  if(FS.ansFor !== FS.who){ FS.ans = fsDraftLoad(items); FS.ansFor = FS.who; }
+  var h = back + '<h2 class="sc-h">📝 ' + esc(sv.title || "15주차 기말 설문") + '</h2>';
+  h += '<div class="fs-who"><b>' + esc(state.studentName || "") + '</b>님으로 응답 중이에요 <span class="small">(다른 사람이면 로그아웃해 주세요)</span></div>';
+  if(sv.intro) h += '<div class="fs-intro">' + esc(sv.intro) + '</div>';
+  h += '<div class="fs-scale-note small">1=' + FS_LABELS[0] + ' · 2=' + FS_LABELS[1] + ' · 3=' + FS_LABELS[2] + ' · 4=' + FS_LABELS[3] + ' · 5=' + FS_LABELS[4] + '</div>';
+  h += fsSecHTML(items);
+  h += '<div class="ev-bar"><div class="ev-prog"><div class="ev-pt" id="fsPt"></div><div class="ev-pb"><i id="fsPi" style="width:0%"></i></div></div>' +
+       '<div class="tf-btns"><button class="btn primary center" type="button" id="fsSubmit">제출하기</button></div></div>';
+  sc.innerHTML = h; done();
+  sc.querySelectorAll("[data-fs5]").forEach(function(b){
+    b.onclick = function(){
+      var id = b.getAttribute("data-fs5"), v = Number(b.getAttribute("data-v")); FS.ans[id] = v;
+      var box = b.parentNode; box.querySelectorAll(".fs-s5").forEach(function(x){ var on = Number(x.getAttribute("data-v")) === v; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on ? "true" : "false"); });
+      fsAfterAnswer(id);
+    };
+  });
+  sc.querySelectorAll("[data-fsch]").forEach(function(b){
+    b.onclick = function(){
+      var id = b.getAttribute("data-fsch"), it = items.filter(function(x){ return x.id === id; })[0]; if(!it) return;
+      FS.ans[id] = it.options[Number(b.getAttribute("data-i"))];
+      var box = b.parentNode; box.querySelectorAll(".ev-opt").forEach(function(x){ var on = x === b; x.classList.toggle("on", on); x.setAttribute("aria-pressed", on ? "true" : "false"); });
+      fsAfterAnswer(id);
+    };
+  });
+  sc.querySelectorAll("[data-fst]").forEach(function(t){
+    t.oninput = function(){ FS.ans[t.getAttribute("data-fst")] = t.value; fsAfterAnswer(t.getAttribute("data-fst")); };
+  });
+  $("fsSubmit").onclick = fsSubmit;
+  fsPaintProg();
+};
+function fsMarkMiss(ids){
+  FS.miss = {}; ids.forEach(function(id){ FS.miss[id] = true; });
+  document.querySelectorAll(".fs-it").forEach(function(el){ el.classList.toggle("miss", !!FS.miss[el.getAttribute("data-fsit")]); });
+  var first = ids.length ? document.querySelector('[data-fsit="' + ids[0] + '"]') : null;
+  if(first && first.scrollIntoView) first.scrollIntoView({ block:"center", behavior:"auto" });
+}
+function fsSubmit(){
+  if(FS.busy || !FS.my || FS.my.status !== "none") return;
+  var miss = []; (FS.items || []).forEach(function(it){ if(it.req && !fsOk(it, FS.ans[it.id])) miss.push(it.id); });
+  if(miss.length){ fsMarkMiss(miss); toast("답하지 않은 필수 문항이 " + miss.length + "개 있어요."); return; }
+  askConfirm((state.studentName || "") + "님 이름으로 제출합니다.\n제출한 뒤에는 고칠 수 없어요. 제출할까요?", fsSend, { yes:"제출", yesClass:"primary" });
+}
+function fsSend(){
+  if(FS.busy) return; FS.busy = true; var tok = FS_TOK; fsPaintProg(); fsDraftFlush();
+  var payload = {};
+  (FS.items || []).forEach(function(it){ var v = FS.ans[it.id]; if(fsOk(it, v)) payload[it.id] = (it.type === "text") ? v.trim().slice(0, FS_TEXT_MAX) : v; });
+  fsRpc("gl_final_submit", { p_ans:payload, p_build:(typeof APP_BUILD !== "undefined" ? APP_BUILD : null) }).then(function(res){
+    if(tok !== FS_TOK) return; FS.busy = false;
+    if(res && res.ok){
+      fsDraftClear(); FS.ans = {}; FS.my = { ok:true, role:"student", status:"submitted", phase:(FS.my && FS.my.phase) || "open", submitted_at:new Date().toISOString() };
+      toast("제출했어요 ✓"); if(cur === "fsurvey") RENDER.fsurvey(); return;
+    }
+    var code = res && res.code;
+    if(code === "incomplete" && res.missing && res.missing.length){ fsMarkMiss(res.missing); fsPaintProg(); toast(FS_MSG.incomplete); return; }
+    toast(FS_MSG[code] || "제출하지 못했어요. 잠시 뒤 다시 해 주세요.");
+    if(code === "closed" || code === "exempt" || code === "not_roster" || code === "no_survey" || code === "auth"){ FS.my = null; FS.err = ""; fsLoadMy(function(){ fsRepaint(); }); }
+    fsPaintProg();
+  }, function(err){
+    if(tok !== FS_TOK) return; FS.busy = false; fsPaintProg();
+    toast("보내지 못했어요. 답은 그대로 있어요. " + fsErrText(err));
+  });
+}
+/* ---- 교수: 처음 화면 카드 · 현황 화면 ---- */
+function fsProfCardHTML(){
+  if(!fsAvail()) return "";
+  var m = loadWeekOpen(), has = Object.prototype.hasOwnProperty.call(m, "s15");
+  var t = !has ? "아직 열지 않았어요" : (m.s15 ? "열림" : "닫힘");
+  return '<button class="bigcard bc-fs" type="button" id="pdFs"><div class="bc-ic" aria-hidden="true">📝</div><div class="bc-t">기말 설문</div>' +
+         '<p class="bc-d">열기/닫기 · 참여 현황 · 응답 내려받기</p><span class="bc-st ' + (has && m.s15 ? 'g' : 'x') + '">' + esc(t) + '</span></button>';
+}
+function fspLoad(done){
+  if(FSP.loading) return; FSP.loading = true;
+  fsRpc("gl_final_results", {}).then(function(res){
+    FSP.loading = false;
+    if(res && res.ok){ FSP.res = res; FSP.err = ""; } else{ FSP.err = (res && res.code === "auth") ? "교수님 계정으로만 볼 수 있어요." : "불러오지 못했어요. 잠시 뒤 다시 해 주세요."; }
+    if(done) done();
+  }, function(err){ FSP.loading = false; FSP.err = fsErrText(err); if(done) done(); });
+}
+function fsKstStamp(iso){ var d = new Date(iso); if(isNaN(d.getTime())) return ""; var p = kstParts(d); return p.y + "-" + pad2(p.mo) + "-" + pad2(p.d) + " " + pad2(p.h) + ":" + pad2(p.mi) + ":" + pad2(new Date(d.getTime() + 9 * 3600 * 1000).getUTCSeconds()); }
+function fsScoreText(r, closed){ if(r.score === 10) return "10"; if(r.score === 0) return "0"; return closed ? "0" : "미제출(진행 중)"; }
+function fsStatText(st){ return st === "submitted" ? "참여" : (st === "exempt" ? "면제" : "미참여"); }
+function csvCell(v){
+  if(v == null) return ""; var s = String(v);
+  if(/^[=+\-@\t\r]/.test(s) && isNaN(Number(s))) s = "'" + s;      /* 엑셀 수식으로 읽히지 않게 */
+  if(/[",\r\n]/.test(s)) s = '"' + s.replace(/"/g, '""') + '"';
+  return s;
+}
+function csvLine(a){ return a.map(csvCell).join(","); }
+/* 참여 명단 CSV(이름·학번·구분·제출 시각·기말 점수) — 교수 전용 */
+function fsCsvParticipants(res){
+  var lines = [csvLine(["이름", "학번", "구분", "제출 시각", "기말 점수"])];
+  res.rows.forEach(function(r){ lines.push(csvLine([r.name, r.sid, fsStatText(r.status), r.submitted_at ? fsKstStamp(r.submitted_at) : "", fsScoreText(r, !!res.closed)])); });
+  return lines.join("\r\n") + "\r\n";
+}
+/* 응답 CSV — 이름·학번·제출 시각 없이 익명 번호만 */
+function fsCsvResponses(exp){
+  var items = fsItems(exp.survey);
+  var lines = [csvLine(["응답번호"].concat(items.map(function(it, i){ return "Q" + (i + 1) + ". " + it.text; })))];
+  (exp.rows || []).slice().sort(function(a, b){ return a.n - b.n; }).forEach(function(r){
+    lines.push(csvLine([r.n].concat(items.map(function(it){ var v = (r.ans || {})[it.id]; return v == null ? "" : v; }))));
+  });
+  return lines.join("\r\n") + "\r\n";
+}
+function fsDownload(name, text){
+  var blob = new Blob(["﻿", text], { type:"text/csv;charset=utf-8" });
+  var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+  setTimeout(function(){ try{ URL.revokeObjectURL(a.href); a.parentNode.removeChild(a); }catch(e){} }, 600);
+}
+function fsStampName(){ var p = kstParts(new Date()); return p.y + pad2(p.mo) + pad2(p.d); }
+RENDER.fsurveyprof = function(){
+  var sc = $("sc-fsurveyprof"); if(!sc) return;
+  var back = '<button class="btn sm ghost" type="button" data-go="profdash" style="margin-bottom:10px;text-align:left">← 처음으로</button>';
+  if(!fsAvail()){ sc.innerHTML = back + '<div class="tf-note">기말 설문은 서버에 연결됐을 때만 쓸 수 있어요.</div>'; bindGo(sc); return; }
+  if(!FSP.res){
+    if(FSP.err){ sc.innerHTML = back + '<div class="tf-note red">' + esc(FSP.err) + '</div><button class="btn sm center" type="button" id="fspRetry">다시 불러오기</button>'; bindGo(sc); if($("fspRetry")) $("fspRetry").onclick = function(){ FSP.err = ""; RENDER.fsurveyprof(); }; return; }
+    sc.innerHTML = back + '<div class="tf-note">불러오는 중이에요…</div>'; bindGo(sc);
+    fspLoad(function(){ if(cur === "fsurveyprof") RENDER.fsurveyprof(); });
+    return;
+  }
+  if(!FSP.pollT){
+    FSP.pollT = setInterval(function(){
+      if(cur !== "fsurveyprof"){ clearInterval(FSP.pollT); FSP.pollT = null; return; }
+      fspLoad(function(){ if(cur === "fsurveyprof") RENDER.fsurveyprof(); });
+    }, 15000);
+  }
+  var res = FSP.res, m = loadWeekOpen(), has = Object.prototype.hasOwnProperty.call(m, "s15"), opened = has && !!m.s15;
+  var dlMap = loadReportDeadlineMap(), dlIso = dlMap && dlMap.s15 ? dlMap.s15 : "", dlD = dlIso ? new Date(dlIso) : null; if(dlD && isNaN(dlD.getTime())) dlD = null;
+  var phaseTx = { before:"아직 열지 않았어요", open:"받는 중이에요", closed:"닫혔어요(마감)" }[res.phase] || res.phase;
+  var h = back + '<h2 class="sc-h">📝 15주차 기말 설문 현황</h2>';
+  h += '<div class="tf-note ' + (res.phase === "open" ? '' : 'amber') + '">서버 기준: <b>' + esc(phaseTx) + '</b>' + (dlD ? '<br><span class="small">' + esc(deadlineLabel(dlD).replace("제출 기한", "마감")) + '</span>' : '<br><span class="small">마감 시각 없음 — [닫기]를 눌러야 닫혀요</span>') + '</div>';
+  if(!res.n_items) h += '<div class="tf-note red">문항이 아직 등록되지 않았어요. 문항이 들어간 뒤에 열어 주세요.</div>';
+  if(dlD && dlD.getTime() <= Date.now() && opened) h += '<div class="tf-note red">마감 시각이 이미 지나서 열어도 학생이 낼 수 없어요. 아래에서 새 시각을 저장하거나 [시각 지우기]를 눌러 주세요.</div>';
+  h += '<div class="tf-btns" style="margin-bottom:10px"><button class="btn sm ' + (opened ? 'ghost' : 'primary') + ' center" type="button" data-weekopen="s15" data-to="' + (opened ? '0' : '1') + '"' + (!opened && !res.n_items ? ' disabled' : '') + '>' + (opened ? '설문 닫기' : '설문 열기') + '</button>' +
+       '<button class="btn sm ghost center" type="button" id="fspRefresh">새로고침</button></div>';
+  h += '<div class="card tight" style="margin-bottom:10px"><div class="small" style="margin:0 0 6px"><b>⏰ 마감 시각</b> (한국시간)</div><div class="fs-dl"><input type="datetime-local" id="fsDl" value="' + esc(dlD ? dtLocalValue(dlD) : '') + '">' +
+       '<button class="btn sm center" type="button" id="fsDlSave">저장</button><button class="btn sm ghost center" type="button" id="fsDlClear">시각 지우기</button></div></div>';
+  h += '<div class="fs-cnt"><div><b>' + res.target + '</b><span>대상</span></div><div><b>' + res.submitted + '</b><span>제출</span></div><div><b>' + (res.target - res.submitted) + '</b><span>미제출</span></div><div><b>' + res.exempt + '</b><span>면제</span></div></div>';
+  h += '<div class="small" style="margin:0 0 8px">기말 점수: 제출 10 · 면제 10 · 마감(닫힘) 뒤 미제출 0. 닫기 전 미제출은 「미제출(진행 중)」으로 보여요. 학생 화면에는 점수가 나오지 않아요.</div>';
+  h += '<div class="tf-btns" style="margin-bottom:8px"><button class="btn sm center" type="button" id="fspCopy">참여 명단 복사</button><button class="btn sm center" type="button" id="fspCsvP">참여 명단 CSV</button><button class="btn sm primary center" type="button" id="fspCsvR">응답 CSV (익명)</button></div>';
+  var groups = [["none", "미참여"], ["submitted", "참여"], ["exempt", "면제"]];
+  groups.forEach(function(g){
+    var rows = res.rows.filter(function(r){ return r.status === g[0]; });
+    h += '<h3 class="sc-h" style="font-size:16px;margin:14px 0 6px">' + g[1] + ' ' + rows.length + '명</h3>';
+    if(!rows.length){ h += '<div class="small">없어요</div>'; return; }
+    rows.forEach(function(r){
+      h += '<div class="fs-row"><span class="fs-nm"><b>' + esc(r.name) + '</b> <small>' + esc(r.sid) + '</small></span><span class="fs-tm">' + (r.submitted_at ? esc(fsKstStamp(r.submitted_at).slice(5, 16)) : '') + '</span><span class="fs-pt' + (r.score == null ? ' pend' : '') + '">' + esc(fsScoreText(r, !!res.closed)) + '</span></div>';
+    });
+  });
+  h += '<p class="small" style="margin-top:10px">※ 응답 CSV에는 이름·학번·제출 시각이 없고 섞은 번호만 있어요(다시 내려받으면 번호 순서가 달라질 수 있어요). 참여 명단 CSV에만 이름이 있어요.</p>';
+  sc.innerHTML = h; bindGo(sc); bindWeekOpen(sc);
+  function reload(delay){ setTimeout(function(){ fspLoad(function(){ if(cur === "fsurveyprof") RENDER.fsurveyprof(); }); }, delay || 0); }
+  $("fspRefresh").onclick = function(){ fspLoad(function(){ RENDER.fsurveyprof(); toast("새로 불러왔어요."); }); };
+  $("fsDlSave").onclick = function(){
+    var iso = dtLocalToISO($("fsDl").value), d = iso ? new Date(iso) : null;
+    if(!iso || !d || isNaN(d.getTime())){ toast("먼저 날짜와 시간을 고르세요."); return; }
+    askConfirm("기말 설문 마감을 " + deadlineShort(d) + "(한국시간)로 정합니다.\n그 시각이 지나면 학생이 낼 수 없어요. 저장할까요?", function(){
+      var mm = setReportDeadlineLocal("s15", iso); if(window.GLR && GLR.on) GLR.syncReportDeadline(mm);
+      toast("마감 시각을 저장했어요."); RENDER.fsurveyprof(); reload(1500);
+    }, { yes:"저장", yesClass:"primary" });
+  };
+  $("fsDlClear").onclick = function(){
+    askConfirm("마감 시각을 지웁니다. 이제 [설문 닫기]를 눌러야 닫혀요. 지울까요?", function(){
+      var mm = setReportDeadlineLocal("s15", ""); if(window.GLR && GLR.on) GLR.syncReportDeadline(mm);
+      toast("마감 시각을 지웠어요."); RENDER.fsurveyprof(); reload(1500);
+    }, { yes:"지우기" });
+  };
+  $("fspCopy").onclick = function(){
+    var lines = ["이름\t학번\t구분\t제출 시각\t기말 점수"];
+    res.rows.forEach(function(r){ lines.push([r.name, r.sid, fsStatText(r.status), r.submitted_at ? fsKstStamp(r.submitted_at) : "", fsScoreText(r, !!res.closed)].join("\t")); });
+    evpCopy(lines.join("\n"), "복사했어요. 엑셀에 붙여넣으세요.");
+  };
+  $("fspCsvP").onclick = function(){ fsDownload("final_survey_participants_" + fsStampName() + ".csv", fsCsvParticipants(res)); toast("참여 명단 CSV를 내려받았어요."); };
+  $("fspCsvR").onclick = function(){
+    fsRpc("gl_final_export", {}).then(function(exp){
+      if(!(exp && exp.ok)){ toast("불러오지 못했어요. 잠시 뒤 다시 해 주세요."); return; }
+      fsDownload("final_survey_responses_" + fsStampName() + ".csv", fsCsvResponses(exp)); toast("응답 CSV를 내려받았어요(" + (exp.rows || []).length + "건).");
+    }, function(err){ toast(fsErrText(err)); });
   };
 };
 
