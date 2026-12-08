@@ -817,6 +817,145 @@ details.tf-mine summary{cursor:pointer;font-weight:700}
 #printPaper .p-bulkhead{border:2px solid #000;border-radius:6px;padding:6px 10px;margin:0 0 10px;
   font-size:11pt;color:#000;background:#f2f2f2;font-weight:bold}
 #printPaper .p-bulkhead .sub{font-weight:normal;font-size:9.5pt;color:#333;margin-left:6px}
+
+/* ==========================================================================
+   O-1086 사용성 개편 1판 — 모든 새 규칙은 body.ux2(학생·교수 공통) / body.ux2p(교수) 아래에만 둔다.
+   두 스위치(UX_V2_STU·UX_V2_PROF)가 꺼지면 body 에 이 클래스가 붙지 않아 옛 화면과 같다.
+   ========================================================================== */
+#tabbar{display:none}
+body.ux2{--tx3:#5f6f80}
+body.ux2 .tb-right{display:none}
+body.ux2 .tb-sub{font-size:12px}
+body.ux2 .ux-hide-back{display:none!important}
+/* 아래 탭(폰) / 왼쪽 메뉴(PC) */
+body.ux2 #tabbar.on{display:flex;position:fixed;z-index:45;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line2);
+  padding:0 0 env(safe-area-inset-bottom);box-shadow:0 -2px 10px rgba(16,42,72,.06)}
+#tabbar .ux-tab{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  min-height:60px;margin:0;padding:6px 2px;border:0;background:none;cursor:pointer;color:var(--tx3);font-size:12px;font-weight:800;line-height:1.2;
+  border-top:3px solid transparent;transition:background .12s,transform .08s}
+#tabbar .ux-tab .ux-ic{font-size:21px;line-height:1}
+#tabbar .ux-tab.on{color:var(--mint);border-top-color:var(--mint);background:var(--mintdk)}
+#tabbar .ux-tab:active{transform:scale(.97)}
+body.ux2.hastab main{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+body.ux2 #uxProfChip{display:inline-flex}
+#uxProfChip{display:none;flex:0 0 auto;align-items:center;min-height:36px;padding:4px 12px;border-radius:999px;border:1px solid var(--amber);background:var(--amberdk);color:#6b4a10;font-size:12px;font-weight:800;cursor:pointer;margin:0}
+@media(prefers-reduced-motion:reduce){#tabbar .ux-tab,.ux-row{transition:none}#tabbar .ux-tab:active,.ux-row:active{transform:none}}
+@media(min-width:960px){
+  body.ux2 .wrap{max-width:900px}
+  body.ux2p .wrap{max-width:1100px}
+  body.ux2.hastab #tabbar.on{top:0;right:auto;bottom:0;width:200px;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:4px;
+    border-top:0;border-right:1px solid var(--line2);padding:84px 10px 12px;box-shadow:none}
+  body.ux2.hastab #tabbar .ux-tab{flex:0 0 auto;flex-direction:row;justify-content:flex-start;gap:10px;min-height:48px;padding:8px 14px;
+    border-top:0;border-left:3px solid transparent;border-radius:10px;font-size:15px}
+  body.ux2.hastab #tabbar .ux-tab.on{border-left-color:var(--mint)}
+  body.ux2.hastab #topbar,body.ux2.hastab main{margin-left:200px}
+  body.ux2.hastab main{padding-bottom:40px}
+  body.ux2 #sc-labs .ux-list{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+  body.ux2 #sc-labs .ux-list .ux-grp,body.ux2 #sc-labs .ux-list .lab-card{margin-bottom:10px}
+  body.ux2 #sc-labs .ux-list .ux-grp{grid-column:1/-1}
+}
+/* 공통 부품 — 상태 배지(높이 24, 12px 굵게) */
+body.ux2 .ux-chip{display:inline-flex;align-items:center;min-height:24px;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:800;line-height:1.2;
+  background:var(--card3);border:1px solid var(--line);color:var(--tx3)}
+body.ux2 .ux-chip.g{background:var(--greendk);border-color:#bfe2cd;color:var(--green)}
+body.ux2 .ux-chip.b{background:var(--mintdk);border-color:#c3ddf5;color:var(--mint)}
+body.ux2 .ux-chip.a{background:var(--amberdk);border-color:#e6d3a8;color:#8a5a10}
+body.ux2 .ux-chip.r{background:var(--reddk);border-color:#f2c3c3;color:var(--red)}
+body.ux2 .bigcard .bc-st.a,body.ux2 .lab-st.a{color:#8a5a10}
+body.ux2 .lab-card .lab-st,body.ux2 .pstep .ps-st{font-size:12px}
+/* 학생 홈 — 지금 할 일 */
+body.ux2 .ux-sec{margin:0 0 12px}
+body.ux2 .ux-sh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:2px 2px 8px;font-size:16px;font-weight:800;color:var(--tx)}
+body.ux2 .ux-sh small{font-size:12px;font-weight:700;color:var(--tx3)}
+body.ux2 .ux-row{display:flex;align-items:center;gap:10px;width:100%;min-height:58px;margin:0 0 8px;padding:10px 12px;text-align:left;cursor:pointer;
+  background:var(--card);border:1px solid var(--line2);border-radius:12px;color:var(--tx);transition:transform .08s}
+body.ux2 .ux-row:active{transform:scale(.985)}
+body.ux2 .ux-row .ux-ri{flex:0 0 auto;width:36px;height:36px;border-radius:10px;background:var(--mintdk);display:flex;align-items:center;justify-content:center;font-size:19px}
+body.ux2 .ux-row .ux-rb{flex:1 1 auto;min-width:0}
+body.ux2 .ux-row .ux-rt{display:block;font-size:16px;font-weight:800;line-height:1.35}
+body.ux2 .ux-row .ux-rd{display:block;font-size:14px;color:var(--tx2);line-height:1.4}
+body.ux2 .ux-row .ux-ar,body.ux2 .lab-card::after,body.ux2 .pstep.past .ps-row::after{flex:0 0 auto;color:var(--tx3);font-size:20px;line-height:1}
+body.ux2 .ux-row .ux-ar{content:""}
+body.ux2 .ux-row.warn{border:2px solid var(--amber);background:var(--amberdk)}
+body.ux2 .ux-row.gray{background:var(--card2);cursor:default}
+body.ux2 .ux-more{display:block;width:100%;min-height:44px;margin:0 0 8px;padding:8px 12px;text-align:center;font-size:14px;font-weight:700;color:var(--mint);background:none;border:1px dashed var(--line2);border-radius:12px;cursor:pointer}
+body.ux2 .ux-zero{margin:0 2px 10px;font-size:14px;color:var(--tx2)}
+body.ux2 .ux-note{margin:0 2px 10px;font-size:12px;color:var(--tx3)}
+/* 설문 줄 — 기존 카드(fsHomeHTML)를 작게 */
+body.ux2 .fs-wrap{display:flex;align-items:stretch;gap:8px;margin:0 0 12px}
+body.ux2 .fs-wrap .bigcard{flex:1 1 auto;min-width:0;padding:10px 12px;border-radius:12px;border-top-width:1px;margin:0;display:grid;grid-template-columns:36px 1fr;column-gap:10px;align-items:center}
+body.ux2 .fs-wrap .bigcard .bc-ic{font-size:19px;grid-row:1/3}
+body.ux2 .fs-wrap .bigcard .bc-t{font-size:16px;margin:0}
+body.ux2 .fs-wrap .bigcard .bc-d{display:none}
+body.ux2 .fs-wrap .bigcard .bc-st{grid-column:2;margin:2px 0 0;justify-self:start;font-size:12px}
+body.ux2 .fs-wrap .fs-again{flex:0 0 auto;align-self:center;width:auto;min-height:44px;margin:0;padding:8px 12px;white-space:nowrap}
+body.ux2 .fs-wrap.fs-todo .bigcard{border:2px solid var(--green)}
+/* 홈의 큰 카드 2개·진도 안내는 탭과 겹치므로 만들지 않는다. 실습 목록은 주차 카드만 */
+body.ux2 #sc-labs .hero,body.ux2 #sc-labs .greet{display:none}
+body.ux2 .ux-sum{margin:0 2px 10px;font-size:14px;color:var(--tx2)}
+body.ux2 .ux-sum b{color:var(--tx);font-size:16px}
+body.ux2 .ux-grp{margin:12px 2px 6px;font-size:14px;font-weight:800;color:var(--tx2)}
+body.ux2 .ux-list .lab-card{position:relative}
+body.ux2 .lab-card .lab-bd{min-width:0}
+body.ux2 .ux-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+body.ux2 .lab-card .lab-st{align-self:flex-start}
+body.ux2 .lab-card::after{content:"›";align-self:center}
+body.ux2 .ux-hide-card{display:none!important}
+/* 프로젝트 — 현재 단계만 펼침 */
+body.ux2 .pstep.past .ps-body,body.ux2 .pstep.shut .ps-body{display:none}
+body.ux2 .pstep.past.ux-exp .ps-body{display:block}
+body.ux2 .pstep.past .ps-row{cursor:pointer;align-items:center}
+body.ux2 .pstep.past .ps-row::after{content:"›";transition:transform .12s}
+body.ux2 .pstep.past.ux-exp .ps-row::after{transform:rotate(90deg)}
+body.ux2 .pstep.past .ps-d{display:none}
+body.ux2 .pstep.past.ux-exp .ps-d{display:block}
+/* 교수 홈 */
+body.ux2p .ux-kpi{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
+body.ux2p .ux-kpi div{background:var(--card);border:1px solid var(--line2);border-radius:12px;padding:10px 12px;min-width:0}
+body.ux2p .ux-kpi span{display:block;font-size:12px;color:var(--tx3);font-weight:700}
+body.ux2p .ux-kpi b{display:block;font-size:24px;line-height:1.25;color:var(--tx)}
+body.ux2p .ux-kpi small{display:block;font-size:12px;color:var(--tx2)}
+@media(min-width:960px){body.ux2p .ux-kpi{grid-template-columns:repeat(4,1fr)}}
+body.ux2p .ux-act{background:var(--card);border:1px solid var(--line2);border-radius:12px;padding:10px 12px;margin:0 0 8px}
+body.ux2p .ux-act .ux-at{font-size:16px;font-weight:800;line-height:1.35;white-space:normal;overflow:visible;text-overflow:clip}
+body.ux2p .ux-act .ux-ad{font-size:14px;color:var(--tx2);line-height:1.4;white-space:normal}
+body.ux2p .ux-act .ux-ab{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+body.ux2p .ux-act .ux-ab .btn{width:auto;flex:1 1 120px;margin:0;min-height:44px;padding:8px 14px;font-size:14px}
+body.ux2p .ux-short{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+body.ux2p .ux-short .btn{width:auto;flex:1 1 140px;margin:0;min-height:44px;padding:8px 12px;font-size:14px}
+/* 명단 | 출력물 전환 */
+body.ux2 .ux-seg{display:flex;gap:0;margin:0 0 12px;border:1px solid var(--line2);border-radius:12px;overflow:hidden;background:var(--card)}
+body.ux2 .ux-seg button{flex:1;min-height:44px;margin:0;border:0;background:none;font-size:15px;font-weight:800;color:var(--tx3);cursor:pointer}
+body.ux2 .ux-seg button.on{background:var(--mintdk);color:var(--mint)}
+/* 설문 등 집중 화면: 아래에 탭이 없으니 기존 여백 유지 */
+/* 12px 미만 글자·44px 미만 단추 보정(측정 결과 반영) */
+body.ux2 .lockbadge,body.ux2 .tm-tag,body.ux2 .fs-rq,body.ux2 .fs-s5 span,body.ux2 .is-cond,body.ux2 .is-ph,body.ux2 .lc-kind,body.ux2 .kind,body.ux2 .pill{font-size:12px}
+body.ux2 main button,body.ux2 main .btn{min-height:44px}
+body.ux2p .ux-short .btn{flex:1 1 100px}
+body.ux2 .tm-tag,body.ux2 .pk-team,body.ux2 .out-tag,body.ux2 .rv-clue .tagok,body.ux2 .rv-clue .tagme,body.ux2 .wkbtn .pre,body.ux2 .steprow .sst,body.ux2 .badge .n,
+body.ux2 .img-grid-2 .img-slot .is-cond,body.ux2 .img-grid-2 .img-slot .is-ph,body.ux2 .img-grid-2 .img-slot .is-stat{font-size:12px!important}
+body.ux2 main input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range]),body.ux2 main select{min-height:44px}
+/* 교수 주차 현황 — 폰 폭(<960)에서 표 대신 「이름·학번 + 배지 3개」 한 학생 두 줄 */
+@media(max-width:959px){
+  body.ux2 #sc-profweek .dash-tbl,body.ux2 #sc-profweek .dash-tbl tbody{display:block;width:100%}
+  body.ux2 #sc-profweek .dash-tbl tr:first-child{display:none}
+  body.ux2 #sc-profweek .dash-tbl tr{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr);gap:4px 8px;align-items:center;padding:8px 2px;border-bottom:1px solid var(--line)}
+  body.ux2 #sc-profweek .dash-tbl td{display:block;border:0;padding:0;text-align:left!important;min-width:0}
+  body.ux2 #sc-profweek .dash-tbl td:nth-child(1),body.ux2 #sc-profweek .dash-tbl td:nth-child(8){display:none}
+  body.ux2 #sc-profweek .dash-tbl td:nth-child(3){grid-column:1;grid-row:1;font-size:16px;font-weight:800;color:var(--tx)}
+  body.ux2 #sc-profweek .dash-tbl td:nth-child(2){grid-column:2;grid-row:1;font-size:12px;color:var(--tx3);white-space:nowrap;overflow:hidden;text-overflow:clip}
+  body.ux2 #sc-profweek .dash-tbl td:nth-child(5){grid-column:3;grid-row:1;justify-self:end}
+  body.ux2 #sc-profweek .dash-tbl td:nth-child(4){grid-column:1;grid-row:2}
+  body.ux2 #sc-profweek .dash-tbl td:nth-child(6){grid-column:2;grid-row:2}
+  body.ux2 #sc-profweek .dash-tbl td:nth-child(7){grid-column:3;grid-row:2}
+  body.ux2 #sc-profweek .dash-tbl td:nth-child(5) .pill{min-width:64px;min-height:44px}
+}
+body.ux2 .teamline .tl-ar{font-size:20px}
+@media(max-width:959px){
+  body.ux2 #sc-profweek .dash-tbl td:nth-child(4)::before{content:"보고서 ";font-size:12px;font-weight:700;color:var(--tx3)}
+  body.ux2 #sc-profweek .dash-tbl td:nth-child(6)::before{content:"학습 ";font-size:12px;font-weight:700;color:var(--tx3)}
+  body.ux2 #sc-profweek .dash-tbl td:nth-child(7)::before{content:"미션 ";font-size:12px;font-weight:700;color:var(--tx3)}
+}
 </style>
 </head>
 <body>
@@ -873,6 +1012,7 @@ details.tf-mine summary{cursor:pointer;font-weight:700}
     <section id="sc-outputs"  class="screen"></section>
   </div>
 </main>
+<nav id="tabbar" aria-label="화면 이동"></nav>
 
 <div id="rewardOv" aria-hidden="true"></div>
 <div id="tutorial"><div class="wrap" id="tutInner"></div></div>
@@ -965,7 +1105,7 @@ var TEST_OPEN_ALL = false;  /* 테스트용 날짜 잠금 해제. 실제 수업/
  *      형식: YYYYMMDDNN(날짜 + 그날 순번 2자리). 숫자가 클수록 새 버전.
  *      배포 전 확인: `python bump_build.py --check` (둘이 다르면 오류로 멈춘다).
  * ========================================================================*/
-var APP_BUILD = "2026120802";
+var APP_BUILD = "2026120803";
 
 /* ==========================================================================
  * 활성 주차 — 지금은 2주차(w02 · 세포배양)만 열려 있다.
@@ -1200,6 +1340,9 @@ var PROF_SPLIT = true;
 /* 면제 체크 보강(A단계, 2026-11-16): 명단관리 「조기취업(면제)」 체크를 누르면 확인창(영향 안내) → 서버 함수 gl_early_set 한 번에 처리
    → 성공을 확인한 뒤에만 완료 표시. false 로 바꾸면 예전처럼 체크 즉시 저장(서버 함수는 그대로 두어도 무해). 되돌리는 스위치(이 줄만 false → bump_build). */
 var EXEMPT_V2 = true;
+/* 사용성 개편 1판(O-1086): 학생·교수 화면의 새 이동 틀(아래 탭)·홈. false 로 바꾸면 그 역할 화면이 옛 화면과 같다. 되돌리는 스위치(이 줄만 false → bump_build). */
+var UX_V2_STU = true;
+var UX_V2_PROF = true;
 function studentHome(){ return HOME_SPLIT ? "home" : "labs"; }
 function parentScreen(name){
   if(name === "home") return "home";
@@ -3305,12 +3448,14 @@ function tfPeek(){
   if(Date.now() - TF.peekAt < 30000) return;
   TF.peekAt = Date.now();
   GLR.rpc("gl_topic_view", { p_team:t.id }).then(function(res){
-    if(!res || !res.ok) return;
+    if(!res || !res.ok){ TF.peekFail = true; if(uxOn() && cur === "home") RENDER.home(); return; }
+    TF.peekFail = false;
     var np = res.row ? { status:res.row.status, rep:String(res.row.rep_sid) } : { status:"none", rep:"" };
     var changed = !TF.peek || TF.peek.status !== np.status || TF.peek.rep !== np.rep;
     TF.peek = np;
     if(changed && cur === "project") RENDER.project();
-  }, function(){});
+    if(changed && cur === "home" && uxOn()) RENDER.home();
+  }, function(){ TF.peekFail = true; if(uxOn() && cur === "home") RENDER.home(); });
 }
 function tfPeekLine(){
   if(!TF.peek) return "";
@@ -5454,7 +5599,7 @@ function fsLoadMy(done){
   fsGuard(); if(FS.loading) return; FS.loading = true; var tok = FS_TOK;
   fsRpc("gl_final_my", {}).then(function(res){
     if(tok !== FS_TOK) return; FS.loading = false;
-    if(res && res.ok){ FS.my = res; FS.err = ""; }
+    if(res && res.ok){ FS.my = res; FS.err = ""; FS.at = Date.now(); }
     else{ FS.my = null; FS.err = FS_MSG[res && res.code] || "불러오지 못했어요. 잠시 뒤 다시 해 주세요."; }
     if(done) done();
   }, function(err){ if(tok !== FS_TOK) return; FS.loading = false; FS.my = null; FS.err = fsErrText(err); if(done) done(); });
@@ -8328,6 +8473,385 @@ function boot(){
   if(!GLR.on){ bootResumeLocal(); return; }
   bootRemote();
 }
+
+/* ==========================================================================
+ * O-1086 사용성 개편 1판 (UX_V2_STU · UX_V2_PROF)
+ *   · 스위치가 꺼지면(false) 아래 코드는 아무것도 바꾸지 않는다 → 옛 화면과 같다.
+ *   · 기존 화면 함수(RENDER.*)는 지우지 않고, 켜졌을 때만 앞에서 가로채거나 그린 뒤 다듬는다.
+ *   · 기말 설문 카드·화면·교수 설문 화면은 기존 함수(fsHomeHTML·RENDER.fsurvey·RENDER.fsurveyprof)를 그대로 쓴다.
+ *   · 되돌리는 법: 두 상수를 false 로 → bump_build.py → push.
+ * ========================================================================*/
+var UX = { tmr:null, evAt:0 };
+function uxOn(){
+  var r = state && state.role;
+  return r === "prof" ? !!UX_V2_PROF : (r === "student" ? !!UX_V2_STU : false);
+}
+var UX_STU_SCREENS = ["home","labs","lobby","report","learn","lquiz","mission","notes","growth","summary","project","topic","eval","team","fsurvey"];
+var UX_FOCUS = ["report","learn","lquiz","mission","topic","eval","fsurvey"];
+var UX_ROOTS = ["home","labs","project","profdash","proflab","profproj","fsurveyprof","roster","outputs"];
+var UX_TAB_OF = { home:"home", labs:"labs", lobby:"labs", notes:"labs", growth:"labs", summary:"labs", project:"project", team:"home",
+                  profdash:"home", proflab:"labs", profweek:"labs", profproj:"project", topicsprof:"project", evalprof:"project", fsurveyprof:"fs", roster:"adm", outputs:"adm" };
+var UX_TITLES = { profdash:"유전자분석", roster:"명단", outputs:"출력물", growth:"학습 기록", project:"프로젝트", profproj:"프로젝트 관리" };
+function uxTabs(set){
+  if(set === "stu") return [ {k:"home", go:"home", ic:"🏠", t:"홈"}, {k:"labs", go:"labs", ic:"🧪", t:"실습"}, {k:"project", go:"project", ic:"🎬", t:"프로젝트"} ];
+  var a = [ {k:"home", go:"profdash", ic:"🏠", t:"홈"}, {k:"labs", go:"proflab", ic:"🧪", t:"실습"}, {k:"project", go:"profproj", ic:"🎬", t:"프로젝트"} ];
+  if(fsAvail()) a.push({k:"fs", go:"fsurveyprof", ic:"📝", t:"설문"});
+  a.push({k:"adm", go:"roster", ic:"📋", t:"명단·출력"});
+  return a;
+}
+function uxTabSet(){ return (state.role === "prof" && UX_STU_SCREENS.indexOf(cur) < 0) ? "prof" : "stu"; }
+/* 「이번 주」 = 문항이 준비돼 있고 열려 있는 주차 중 번호가 가장 큰 것(ACTIVE_WEEK 가 아니라 열림 상태 기준). 홈 할 일·실습 목록·교수 홈이 모두 이 값을 쓴다. */
+function uxCurWeek(){
+  var best = null;
+  labList().forEach(function(l){ if(l.ready && LABS_WITH_CONTENT.indexOf(l.id) >= 0 && weekIsOpen(l.id)) best = l.id; });
+  return best;
+}
+/* 실습 카드와 같은 진입 절차(주차·파생값·진행 자료·ctx) — 홈에서 바로 열 때도 이 함수를 거친다. */
+function enterLab(id){
+  var lab = labById(id);
+  if(!lab || !labEnterable(lab)) return false;
+  ACTIVE_WEEK = lab.id; AW = weekPack(ACTIVE_WEEK); buildDerived();
+  state = loadProgress(state.role, state.studentId, state.studentName);
+  ctx = {};
+  return true;
+}
+function uxBack(){ return $("backBtn"); }
+/* 머리줄·아래 탭 그리기(원래 paintTop 이 끝난 뒤 불린다) */
+function uxPaintChrome(){
+  var on = uxOn(), b = document.body;
+  b.classList.toggle("ux2", on);
+  b.classList.toggle("ux2p", on && state.role === "prof");
+  var nav = $("tabbar"); if(!nav) return;
+  var tut = $("tutorial");
+  var show = on && UX_FOCUS.indexOf(cur) < 0 && !(tut && tut.classList.contains("on"));
+  b.classList.toggle("hastab", !!show);
+  nav.classList.toggle("on", !!show);
+  var chip = $("uxProfChip");
+  if(!on){ if(chip) chip.style.display = "none"; return; }
+  var set = uxTabSet();
+  if(chip){
+    chip.style.display = (state.role === "prof" && set === "stu") ? "inline-flex" : "none";
+  }
+  if(UX_TITLES[cur]) $("tbTitle").textContent = UX_TITLES[cur];
+  $("backBtn").style.visibility = UX_ROOTS.indexOf(cur) >= 0 ? "hidden" : "visible";
+  $("notice").style.display = (cur === "lobby" || cur === "mission") ? "" : "none";
+  var bl = $("tbBarLbl"); if(bl) bl.textContent = "";
+  if(!show){ nav.innerHTML = ""; return; }
+  var tabs = uxTabs(set), act = UX_TAB_OF[cur] || "home";
+  if(cur === "team" && navStack.length && (navStack[navStack.length - 1] === "project")) act = "project";
+  var h = "";
+  tabs.forEach(function(t){
+    h += '<button type="button" class="ux-tab' + (t.k === act ? " on" : "") + '" data-uxgo="' + t.go + '" aria-label="' + t.t + '"' + (t.k === act ? ' aria-current="page"' : '') + '><span class="ux-ic" aria-hidden="true">' + t.ic + '</span><span>' + t.t + '</span></button>';
+  });
+  nav.innerHTML = h;
+  nav.querySelectorAll("[data-uxgo]").forEach(function(btn){
+    btn.onclick = function(){ var g = btn.getAttribute("data-uxgo"); navStack = []; go(g, false); };
+  });
+}
+var _uxPaintTop = paintTop;
+paintTop = function(){ _uxPaintTop(); uxPaintChrome(); uxSoon(); };
+
+/* ---- 글자 바꾸기(안내 문장의 위치·이름) — 켜졌을 때만. 부록 A 목록 ---- */
+var UX_TEXT = [
+  ["이름·교번으로 확인 대시보드에 들어갑니다", "이름·교번으로 교수 홈에 들어갑니다", "any"],
+  ["교수님 로그인 — 확인 대시보드입니다.", "교수님 로그인 — 교수 홈입니다.", "on"],
+  ["학생 확인 대시보드로", "교수 화면으로", "on"],
+  ["교수 확인 화면", "교수 화면", "on"],
+  ["대시보드의 프로젝트 단계 공개에서 열기", "프로젝트 탭의 단계에서 시작(열기)", "on"],
+  ["학생은 처음 화면의 [다시 확인]을 누르거나 새로고침하면 보여요", "학생 홈은 열면 자동으로 새로 읽어요. 안 보이면 [다시 확인]을 누르면 돼요", "on"],
+  ["유전자분석 · 교수 확인", "유전자분석 · 교수", "on"],
+  ["조기취업(면제)은 처음 화면의 [학생 명단관리]에서", "조기취업(면제)은 탭 「명단·출력」의 명단에서", "on"],
+  ["은 처음 화면의 ", "은 탭 「명단·출력」의 ", "on"],
+  ["「학생 명단관리」에서 명단을", "「명단·출력」 탭의 명단에서 명단을", "on"],
+  ["…대시보드와 같은 기준", "…주차 현황과 같은 기준", "on"],
+  ["대시보드와 같은 기준", "주차 현황과 같은 기준", "on"],
+  ["대시보드의 [보고서", "주차 현황의 [보고서", "on"],
+  ["처음 화면의 [확정 풀기]", "프로젝트 탭의 [확정 풀기]", "on"],
+  ["교수 대시보드 집계", "교수 화면 집계", "on"],
+  ["교수 확인 대시보드", "교수 화면", "on"],
+  ["확인 대시보드", "교수 화면", "on"],
+  ["학생 명단관리", "명단", "on"],
+  ["팀프로젝트", "프로젝트", "on"]
+];
+function uxFixText(root){
+  var anyOn = !!(UX_V2_STU || UX_V2_PROF), on = uxOn();
+  if(!anyOn) return;
+  var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null, false), n, list = [];
+  while((n = w.nextNode())){ list.push(n); }
+  list.forEach(function(t){
+    var p = t.parentNode; if(!p) return;
+    var tg = p.nodeName; if(tg === "SCRIPT" || tg === "STYLE" || tg === "TEXTAREA") return;
+    var s = t.nodeValue, o = s;
+    if(on && s.trim() === "내 기록") s = s.replace("내 기록", "학습 기록");
+    for(var i = 0; i < UX_TEXT.length; i++){
+      var m = UX_TEXT[i];
+      if(m[2] === "on" && !on) continue;
+      if(s.indexOf(m[0]) >= 0) s = s.split(m[0]).join(m[1]);
+    }
+    if(s !== o) t.nodeValue = s;
+  });
+}
+function uxSegHTML(act){
+  return '<div class="ux-seg" role="tablist"><button type="button" class="' + (act === "roster" ? "on" : "") + '" data-uxseg="roster">명단</button><button type="button" class="' + (act === "outputs" ? "on" : "") + '" data-uxseg="outputs">출력물</button></div>';
+}
+function uxApply(){
+  UX.tmr = null;
+  if(!(UX_V2_STU || UX_V2_PROF)) return;
+  var on = uxOn();
+  var roots = [document.getElementById("topbar"), document.getElementById("toast"), document.getElementById("tutorial"), document.getElementById("confirmOv"), document.querySelector("main")];
+  roots.forEach(function(r){ if(r) uxFixText(r); });
+  if(!on) return;
+  var act = document.querySelector(".screen.active");
+  if(act){
+    act.querySelectorAll("button").forEach(function(b){
+      if(/^←/.test((b.textContent || "").trim())) b.classList.add("ux-hide-back");
+    });
+    var bw = act.querySelector(".board-wrap");
+    if(bw){ var cd = bw.closest(".card"); if(cd) cd.classList.add("ux-hide-card"); }
+    if((cur === "roster" || cur === "outputs") && !act.querySelector(".ux-seg")){
+      var d = document.createElement("div"); d.innerHTML = uxSegHTML(cur);
+      act.insertBefore(d.firstChild, act.firstChild);
+      act.querySelectorAll("[data-uxseg]").forEach(function(b){ b.onclick = function(){ navStack = []; go(b.getAttribute("data-uxseg"), false); }; });
+    }
+  }
+}
+function uxSoon(){ if(UX.tmr) return; UX.tmr = setTimeout(uxApply, 30); }
+try{
+  new MutationObserver(function(){ uxSoon(); }).observe(document.body, { childList:true, subtree:true, characterData:true });
+}catch(e){}
+
+/* ---- 학생 홈 — 지금 할 일 · 설문 · 점수 ---- */
+function uxFsAuto(){
+  if(!fsAvail() || !state || state.role !== "student" || meIsEarly()) return;
+  fsGuard();
+  if(FS.loading || !FS.my || FS.my.status === "submitted") return;
+  if(Date.now() - (FS.at || 0) < 20000) return;
+  fsLoadMy(function(){ if(cur === "home") RENDER.home(); });
+}
+function uxDlShort(d){ var p = kstParts(d); return p.mo + "/" + p.d + " " + pad2(p.h) + ":" + pad2(p.mi); }
+function uxTodos(){
+  var rows = [], sid = state.studentId, now = Date.now(), cw = uxCurWeek();
+  if(meIsEarly()) return rows;
+  var server = !!(window.GLR && GLR.on);
+  var team = sid ? teamOf(sid) : null;
+  /* 1 기말 설문 — 기존 카드가 맨 위에 그려지므로 개수에만 센다 */
+  var fsOpen = !!(fsAvail() && FS.my && FS.my.status === "none" && FS.my.phase === "open");
+  /* 2 조 만들기 */
+  if(!team && !teamLocked() && loadTeams().length < TEAM_MAX) rows.push({ ic:"👥", t:"조 만들기", d:"조원 2명을 골라 우리 조를 만들어요", fn:function(){ go("team"); } });
+  /* 3 주제 선정서 */
+  if(TOPIC_FORM && team && projectStepOpen("p11") && !tfpClosedNow()){
+    if(TF.peek){
+      var pk = TF.peek, mine = String(pk.rep) === tfMe();
+      if(pk.status === "none") rows.push({ ic:"📝", t:"주제 선정서", d:"조 대표가 최종 주제와 선정 이유를 올려요", fn:function(){ go("topic"); } });
+      else if((pk.status === "draft" || pk.status === "returned") && mine) rows.push({ ic:"📝", t:"주제 선정서", d:pk.status === "returned" ? "보완 요청이 있어요 · 다시 써 주세요" : "작성 중이에요 · 이어서 써 주세요", fn:function(){ go("topic"); } });
+    }else if(server && TF.peekFail) rows.push({ ic:"📝", t:"프로젝트 상태", d:"확인하지 못했어요 · 눌러서 다시 확인", gray:true, fn:function(){ TF.peekAt = 0; TF.peekFail = false; tfPeek(); RENDER.home(); } });
+  }
+  /* 4 영상 평가 */
+  if(EVAL_FORM && server && team && projectStepOpen("p14")){
+    if(EV.my && EV.my.teams && !EV.my.reason){
+      var left = 0; EV.my.teams.forEach(function(t){ if(!(t.row && t.row.status === "submitted")) left++; });
+      if(left > 0) rows.push({ ic:"🎬", t:"영상 평가", d:"아직 평가하지 않은 조가 " + left + "개 있어요", fn:function(){ EV.tid = ""; EV.my = null; EV.err = ""; go("eval"); } });
+    }else if(EV.err) rows.push({ ic:"🎬", t:"영상 평가 상태", d:"확인하지 못했어요 · 눌러서 다시 확인", gray:true, fn:function(){ EV.err = ""; EV.my = null; UX.evAt = 0; RENDER.home(); } });
+  }
+  /* 5 보고서 — 열린 모든 주차에서 마감 전 미제출(마감 없는 주차는 이번 주만) */
+  var reps = [];
+  labList().forEach(function(l){
+    if(!(l.ready && LABS_WITH_CONTENT.indexOf(l.id) >= 0 && weekIsOpen(l.id) && weekPrepared(l.id))) return;
+    var rst = reportStatusOf(loadReport(sid, l.id), l.id);
+    if(isSubmittedStatus(rst)) return;
+    var dl = effectiveDeadline(l.id);
+    if(dl && dl.getTime() <= now) return;
+    if(!dl && l.id !== cw) return;
+    reps.push({ ic:"📄", t:(l.weekLabel || l.id) + " 보고서", d:(dl ? "마감 " + uxDlShort(dl) : "") + (rst === "작성중" ? (dl ? " · " : "") + "작성 중" : (dl ? "" : "아직 시작 안 함")), at:dl ? dl.getTime() : 9e15,
+      fn:function(){ if(enterLab(l.id)) openReportSelf(); } });
+  });
+  reps.sort(function(a, b){ return a.at - b.at; });
+  reps.forEach(function(r){ rows.push(r); });
+  /* 6·7 이번 주 퀴즈 / 미션 */
+  if(cw){
+    var lab = labById(cw), pk2 = weekPack(cw), raw = readRawProgress(sid, cw);
+    if(lab && pk2 && pk2.pool){
+      var need = (pk2.pool.info && pk2.pool.info.learnUnlockCount) || 30;
+      var prog = (raw && raw.lquiz && raw.lquiz.progress) || 0, passed = !!(raw && raw.mission && raw.mission.passed);
+      if(prog < need) rows.push({ ic:"⚡", t:(lab.weekLabel || cw) + " 퀴즈", d:"학습 " + prog + "/" + need, fn:function(){ if(enterLab(cw)) go("lquiz"); } });
+      else if(!passed) rows.push({ ic:"🎯", t:(lab.weekLabel || cw) + " 미션", d:"도전할 수 있어요", fn:function(){ if(enterLab(cw)) go("mission"); } });
+    }
+  }
+  return { rows:rows, fsOpen:fsOpen };
+}
+function uxScoreFirst(n){ return n === 0; }
+function uxHome(){
+  var isProf = state.role === "prof";
+  var sc = $("sc-home"), h = "";
+  h += '<div class="home-hi"><div class="hi-t">' + (isProf ? '<b>' + esc(state.studentName || "교수") + '</b> 교수님' : '<b>' + esc(state.studentName || "") + '</b>님, 안녕하세요') + '</div>';
+  h += '<button class="btn sm ghost" type="button" id="homeLogout">로그아웃</button></div>';
+  if(isProf){
+    h += '<div class="card"><h3>학생 홈 미리보기</h3><p class="muted">학생에게 보이는 홈 화면의 틀이에요. 아래 탭으로 실습·프로젝트를 둘러볼 수 있어요.</p></div>';
+    h += '<button class="btn primary" type="button" data-go="profdash">교수 화면으로</button>';
+    h += testModeNote();
+    sc.innerHTML = h;
+    $("homeLogout").onclick = logout; bindGo(sc); return;
+  }
+  if(window.GLR && GLR.on) GLR.ensureTeamPoll();
+  h += testModeNote();
+  var tl = teamLineHTML(), tlWarn = !!(tl && tl.indexOf("teamline warn") >= 0);
+  var warnTop = tlWarn && (teamLocked() || loadTeams().length >= TEAM_MAX);   /* 확정 뒤·조 마감 뒤 조 없음 = 경고 줄. 확정 전 조 없음은 아래 「조 만들기」 줄이 맡는다 */
+  if(warnTop) h += tl;
+  if(TOPIC_FORM && window.GLR && GLR.on && teamOf(state.studentId) && projectStepOpen("p11")) setTimeout(tfPeek, 0);
+  if(EVAL_FORM && window.GLR && GLR.on && !meIsEarly() && teamOf(state.studentId) && projectStepOpen("p14") && !EV.loading && Date.now() - UX.evAt > 60000 && (EV.my === null || EV.my)){
+    UX.evAt = Date.now(); evLoad(function(){ if(cur === "home") RENDER.home(); });
+  }
+  uxFsAuto();
+  var td = uxTodos(); var rows = td.rows || [], fsOpen = !!td.fsOpen;
+  var n = rows.length + (fsOpen ? 1 : 0);
+  var score = scoreCardHTML(), scoreDone = false;
+  var shown = rows.slice(0, 4 - (fsOpen ? 1 : 0)), more = rows.length - shown.length;
+  var main = "";
+  if(meIsEarly()){
+    main += '<div class="ux-sec"><div class="ux-sh">지금 할 일</div><p class="ux-zero">' + esc(EARLY_PROJ_MSG) + '</p></div>' + fsHomeHTML();
+  }else{
+    if(n === 0 && score){ main += score; scoreDone = true; }
+    main += '<div class="ux-sec"><div class="ux-sh">지금 할 일 <small>' + n + '건</small></div>';
+    if(fsOpen) main += fsHomeHTML().replace('class="fs-wrap"', 'class="fs-wrap fs-todo"');
+    shown.forEach(function(r, i){
+      main += '<button type="button" class="ux-row' + (r.gray ? " gray" : "") + '" data-uxr="' + i + '"><span class="ux-ri" aria-hidden="true">' + r.ic + '</span><span class="ux-rb"><span class="ux-rt">' + esc(r.t) + '</span><span class="ux-rd">' + esc(r.d) + '</span></span><span class="ux-ar" aria-hidden="true">›</span></button>';
+    });
+    if(more > 0) main += '<button type="button" class="ux-more" data-go="labs">외 ' + more + '건 · 실습 탭에서 보기</button>';
+    if(n === 0) main += '<p class="ux-zero">지금 할 일이 없어요</p>';
+    main += '</div>';
+    if(!fsOpen) main += fsHomeHTML();
+  }
+  h += main;
+  if(tl && !tlWarn) h += tl;
+  if(!scoreDone && score) h += score;
+  sc.innerHTML = h;
+  sc.querySelectorAll("[data-uxr]").forEach(function(b){
+    b.onclick = function(){ var r = shown[+b.getAttribute("data-uxr")]; if(r && r.fn) r.fn(); };
+  });
+  $("homeLogout").onclick = logout;
+  if(FINAL_SURVEY) fsBindHome(sc);
+  if($("scoreRetry")) $("scoreRetry").onclick = function(){ scoresLoad(true); RENDER.home(); };
+  bindGo(sc);
+}
+
+/* ---- 실습 목록 — 이번 주 먼저, 내 상태 배지 ---- */
+function uxLabsAfter(){
+  var sc = $("sc-labs"); if(!sc) return;
+  var cards = [].slice.call(sc.querySelectorAll("button.lab-card[data-lab]"));
+  if(!cards.length || sc.querySelector(".ux-list")) return;
+  var cw = uxCurWeek(), isProf = state.role === "prof", sid = state.studentId, early = meIsEarly();
+  var g = { cur:[], past:[], shut:[] };
+  cards.forEach(function(c){
+    var id = c.getAttribute("data-lab"), lab = labById(id) || {};
+    var open = !!(lab.ready && weekIsOpen(id));
+    if(open && !isProf && !early){
+      var chips = "";
+      try{
+        var rst = reportStatusOf(loadReport(sid, id), id), pk = weekPack(id), raw = readRawProgress(sid, id);
+        var need = (pk && pk.pool && pk.pool.info && pk.pool.info.learnUnlockCount) || 30;
+        var prog = (raw && raw.lquiz && raw.lquiz.progress) || 0, passed = !!(raw && raw.mission && raw.mission.passed);
+        chips += '<span class="ux-chip ' + (rst === "제출" ? "g" : rst === "제출(미완성)" ? "a" : rst === "작성중" ? "b" : "a") + '">보고서 ' + (rst === "제출" ? "제출" : rst === "제출(미완성)" ? "미완성" : rst === "작성중" ? "작성 중" : "미제출") + '</span>';
+        chips += '<span class="ux-chip ' + (prog >= need ? "g" : "b") + '">학습 ' + Math.min(prog, need) + '/' + need + '</span>';
+        chips += '<span class="ux-chip ' + (passed ? "g" : (prog >= need ? "b" : "")) + '">미션 ' + (passed ? "합격" : (prog >= need ? "열림" : "잠김")) + '</span>';
+      }catch(e){ chips = ""; }
+      if(chips){ var bd = c.querySelector(".lab-bd"); if(bd) bd.insertAdjacentHTML("beforeend", '<div class="ux-chips">' + chips + '</div>'); }
+    }
+    (id === cw ? g.cur : (open ? g.past : g.shut)).push({ c:c, no:lab.no || 0 });
+  });
+  g.past.sort(function(a, b){ return b.no - a.no; });
+  var list = document.createElement("div"); list.className = "ux-list";
+  var nOpen = g.cur.length + g.past.length, total = cards.length;
+  var sum = document.createElement("div"); sum.className = "ux-sum";
+  var lastOpen = labById(cw);
+  sum.innerHTML = '<b>열림 ' + nOpen + '/' + total + '</b>' + (lastOpen ? ' · ' + esc(lastOpen.weekLabel || "") + '까지' : ' · 아직 열린 실습이 없어요');
+  cards[0].parentNode.insertBefore(sum, cards[0]);
+  cards[0].parentNode.insertBefore(list, cards[0]);
+  function addG(label, arr){
+    if(!arr.length) return;
+    var d = document.createElement("div"); d.className = "ux-grp"; d.textContent = label; list.appendChild(d);
+    arr.forEach(function(x){ list.appendChild(x.c); });
+  }
+  addG("이번 주", g.cur); addG("지난 주", g.past); addG("아직 열리지 않은 주차", g.shut);
+  /* 카드 클릭은 기존 처리기를 그대로 쓴다(옮기기만 했다) */
+}
+
+/* ---- 프로젝트 — 현재 단계만 펼침(지난 단계는 한 줄) ---- */
+function uxProjAfter(){
+  var sc = $("sc-project"); if(!sc) return;
+  sc.querySelectorAll(".pstep.past .ps-row").forEach(function(row){
+    row.setAttribute("role", "button"); row.setAttribute("tabindex", "0");
+    var toggle = function(){ row.parentNode.classList.toggle("ux-exp"); };
+    row.onclick = toggle;
+    row.onkeydown = function(e){ if(e.key === "Enter" || e.key === " "){ e.preventDefault(); toggle(); } };
+  });
+}
+
+/* ---- 교수 홈 ---- */
+function uxProfHome(){
+  var sc = $("sc-profdash"), labs = labList(), h = "";
+  h += '<div class="home-hi"><div class="hi-t"><b>' + esc(state.studentName || "교수") + '</b> 교수님</div><button class="btn sm ghost" type="button" id="pdLogout">로그아웃</button></div>';
+  if(fsAvail() && !FSP.res && !FSP.loading && !FSP.err) fspLoad(function(){ if(cur === "profdash") RENDER.profdash(); });
+  var openLabs = labs.filter(function(l){ return l.ready && weekIsOpen(l.id); });
+  var cw = uxCurWeek(), lastOpen = labById(cw), stt = cw ? profWeekStats(cw) : null;
+  var lastNo = 1; PROJECT_STEPS.forEach(function(st){ if(projectStepOpen(st.id)) lastNo = st.no; });
+  var m = loadWeekOpen(), fsHas = Object.prototype.hasOwnProperty.call(m, "s15"), fsOpen = fsHas && !!m.s15;
+  var fsSub = FSP.res ? ("제출 " + FSP.res.submitted + "/" + FSP.res.target) : "";
+  h += '<div class="ux-kpi">';
+  h += '<div><span>열린 실습</span><b>' + openLabs.length + '/' + labs.length + '</b><small>' + (lastOpen ? esc(lastOpen.weekLabel || "") + '까지' : '아직 없음') + '</small></div>';
+  h += '<div><span>이번 주 보고서 제출</span><b>' + (stt && stt.prepared && stt.denom ? stt.nSub + '/' + stt.denom : '-') + '</b><small>' + (lastOpen ? esc(lastOpen.weekLabel || "") : '') + '</small></div>';
+  h += '<div><span>프로젝트</span><b>' + lastNo + '단계</b><small>' + (TOPIC_FORM ? (teamLocked() ? '조 편성 확정' : '조 편성 확정 전') : '') + '</small></div>';
+  if(fsAvail()) h += '<div><span>기말 설문</span><b>' + (fsOpen ? '열림' : (fsHas ? '닫힘' : '열기 전')) + '</b><small>' + esc(fsSub) + '</small></div>';
+  h += '</div>';
+  h += '<div class="ux-sh" style="margin:0 2px 8px;display:flex;font-size:16px;font-weight:800">수업 중 바로 하기</div>';
+  if(fsAvail()){
+    var noItems = !!(FSP.res && !FSP.res.n_items);
+    h += '<div class="ux-act"><div class="ux-at">기말 설문</div><div class="ux-ad">' + (fsOpen ? '받는 중이에요' : (fsHas ? '닫혀 있어요' : '아직 열지 않았어요')) + (fsSub ? ' · ' + esc(fsSub) : '') + '</div><div class="ux-ab">';
+    h += '<button class="btn sm ' + (fsOpen ? 'ghost' : 'primary') + '" type="button" data-weekopen="s15" data-to="' + (fsOpen ? '0' : '1') + '"' + (!fsOpen && noItems ? ' disabled' : '') + '>' + (fsOpen ? '설문 닫기' : '설문 열기') + '</button>';
+    h += '<button class="btn sm ghost" type="button" data-go="fsurveyprof">참여 현황</button></div></div>';
+  }
+  var nxt = null;
+  labs.forEach(function(l){ if(!nxt && l.ready && LABS_WITH_CONTENT.indexOf(l.id) >= 0 && !weekIsOpen(l.id)) nxt = l; });
+  if(nxt){
+    h += '<div class="ux-act"><div class="ux-at">다음 주차 · ' + esc((nxt.weekLabel || nxt.id) + ' ' + (nxt.title || "")) + '</div><div class="ux-ad">닫혀 있어요 · 열어야 학생이 들어와요</div><div class="ux-ab">';
+    h += '<button class="btn sm primary" type="button" data-weekopen="' + esc(nxt.id) + '" data-to="1">시작(열기)</button></div></div>';
+  }
+  var nstep = null;
+  PROJECT_STEPS.forEach(function(st){ if(!nstep && st.id !== "p10" && !projectStepOpen(st.id)) nstep = st; });
+  if(nstep){
+    var needLock = TOPIC_FORM && nstep.id === "p11" && !teamLocked();
+    h += '<div class="ux-act"><div class="ux-at">프로젝트 ' + nstep.no + '단계 · ' + esc(nstep.title) + '</div><div class="ux-ad">' + (needLock ? '열기 전에 조 편성 확정이 먼저예요' : '닫혀 있어요') + '</div><div class="ux-ab">';
+    if(needLock) h += '<button class="btn sm primary" type="button" data-go="profproj">조 편성 확정하러 가기</button>';
+    else h += '<button class="btn sm primary" type="button" data-weekopen="' + esc(nstep.id) + '" data-to="1">시작(열기)</button>';
+    h += '</div></div>';
+  }
+  h += '<div class="ux-sh" style="margin:12px 2px 8px;display:flex;font-size:16px;font-weight:800">바로가기</div>';
+  h += '<div class="ux-short"><button class="btn sm ghost" type="button" data-go="home">학생 화면 미리보기</button><button class="btn sm ghost" type="button" data-go="outputs">출력물</button><button class="btn sm ghost" type="button" data-go="roster">명단</button></div>';
+  if(window.GLR && GLR.on && GLR.hasSnapshot && GLR.hasSnapshot()){
+    h += '<div class="card tight"><button class="btn sm" type="button" onclick="glMigratePrompt()">이 기기의 예전 자료를 서버로 올리기</button></div>';
+  }
+  h += '<p class="small" style="margin-top:10px">' + esc(storageNoteText()) + '</p>';
+  sc.innerHTML = h;
+  if($("pdLogout")) $("pdLogout").onclick = logout;
+  bindWeekOpen(sc);
+  bindGo(sc);
+}
+
+(function uxInit(){
+  var _home = RENDER.home; RENDER.home = function(){ if(!uxOn()) return _home.apply(this, arguments); uxHome(); };
+  var _labs = RENDER.labs; RENDER.labs = function(){ _labs.apply(this, arguments); if(uxOn()) uxLabsAfter(); };
+  var _proj = RENDER.project; RENDER.project = function(){ _proj.apply(this, arguments); if(uxOn()) uxProjAfter(); };
+  var _pd = RENDER.profdash; RENDER.profdash = function(){ if(!(uxOn() && state.role === "prof")) return _pd.apply(this, arguments); uxProfHome(); };
+  if(UX_V2_STU || UX_V2_PROF){
+    var chip = document.createElement("button");
+    chip.type = "button"; chip.id = "uxProfChip"; chip.textContent = "교수 화면으로";
+    chip.onclick = function(){ navStack = []; go("profdash", false); };
+    var row = document.querySelector("#topbar .tb-row"); if(row) row.appendChild(chip);
+  }
+  document.addEventListener("visibilitychange", function(){
+    if(document.visibilityState === "visible" && uxOn() && state.role === "student" && cur === "home") RENDER.home();
+  });
+})();
+
 boot();
 
 /* ==========================================================================
