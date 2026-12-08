@@ -1110,7 +1110,7 @@ var TEST_OPEN_ALL = false;  /* 테스트용 날짜 잠금 해제. 실제 수업/
  *      형식: YYYYMMDDNN(날짜 + 그날 순번 2자리). 숫자가 클수록 새 버전.
  *      배포 전 확인: `python bump_build.py --check` (둘이 다르면 오류로 멈춘다).
  * ========================================================================*/
-var APP_BUILD = "2026120804";
+var APP_BUILD = "2026120805";
 
 /* ==========================================================================
  * 활성 주차 — 지금은 2주차(w02 · 세포배양)만 열려 있다.
@@ -2188,7 +2188,7 @@ function flushReportPending(){ var p = REPORT_PENDING; REPORT_PENDING = null; if
 function go(name, push){
   if(name === "fsurveyprof" && cur !== "fsurveyprof" && typeof FSP !== "undefined") FSP.res = null;   /* 기말 설문 현황: 들어갈 때마다 서버에서 새로 받는다 */
   if(name === "fsurvey" && cur !== "fsurvey" && typeof FS !== "undefined"){ FS.my = null; FS.err = ""; }   /* 들어갈 때마다 열림 상태를 새로 읽는다(입력 중이던 답은 그대로) */
-  if(name === "evalprof" && cur !== "evalprof" && typeof EVP !== "undefined") EVP.res = null;   /* 14주 평가 현황: 들어갈 때마다 서버에서 새로 받는다(오래된 값이 안 보이게) */
+  if(name === "evalprof" && cur !== "evalprof" && typeof EVP !== "undefined") { EVP.res = null; EVP_SC_TRIED = false; }   /* 14주 평가 현황: 들어갈 때마다 서버에서 새로 받는다(오래된 값이 안 보이게) */
   if(SCREENS.indexOf(name) < 0){ if(window.console) console.error("정의되지 않은 화면: " + name); return; }
   if(TOPIC_FORM && tfOnNav(name, push) === false) return;   /* O-0635: 주제 선정서에서 나갈 때 저장·확인 */
   flushReportPending();   /* O-0074 N1: 떠나기 전, 보고서 화면에 남은 입력을 그 보고서 주차로 바로 저장 */
@@ -2452,6 +2452,7 @@ var SCORE_REPORT_PER = 5;            /* 보고서 1개 — 최종 제출 5점 */
 var SCORE_REPORT_DRAFT = 3;          /* 작성하다 마무리 못 한 보고서 3점, 시작 안 함 0점 (교수님 확정 2026-10-26) */
 var SCORE_EARLY_MIN = 3;             /* 면제(gl_early) 학생은 보고서 주차마다 최소 3점(교수님 확정 2026-10-26) — 실제로 제출한 주차(5점)는 그대로 5점: 주차별 max(실제 판정, 3). 없애려면 0 */
 var SCORE_RELEASE_NOTE = "점수는 10/28(수) 오후 2시부터 공개돼요. 그 뒤에도 보이지 않으면 교수님께 문의해 주세요.";   /* 앱은 시각을 판정하지 않으므로 두 문장을 함께 둔다 */
+var SCORE_PROJECT = true;            /* O-1099: 서버 gl_scores 의 exam='project' 줄(팀프로젝트 20점)을 학생 「내 점수」·교수 영상 평가 현황에 보인다. false면 그 표시를 모두 끈다 */
 var SCORES = null, SCORES_TOK = 0;   /* SCORES = {st:"loading"|"ok"|"fail", rows:[]} */
 function scoresReset(){ SCORES = null; SCORES_TOK++; }
 function scoresLoad(force){
@@ -2468,7 +2469,7 @@ function scoresLoad(force){
     if(tok !== SCORES_TOK) return;
     SCORES = { st:"fail", rows:[] };
   }).then(function(){
-    if(tok === SCORES_TOK && typeof cur !== "undefined" && (cur === "labs" || cur === "home") && RENDER[cur] && state && state.role === "student") RENDER[cur]();
+    if(tok === SCORES_TOK && typeof cur !== "undefined" && (cur === "labs" || cur === "home" || (EVAL_PAPER && SCORE_PROJECT && cur === "project")) && RENDER[cur] && state && state.role === "student") RENDER[cur]();
   });
 }
 function fmtScore(n){ n = Number(n); return isFinite(n) ? String(Math.round(n * 100) / 100) : "-"; }
@@ -2516,13 +2517,22 @@ function scoreCardHTML(){
     h += '<button class="btn sm ghost" type="button" id="scoreRetry">다시 불러오기</button>';
   }else{
     var mid = scoreRowOf(sid, "midterm");
-    if(!mid){
+    var prj = SCORE_PROJECT ? scoreRowOf(sid, "project") : null;
+    var prjHTML = "";
+    if(prj){
+      var pmx = (prj.max_score != null && isFinite(Number(prj.max_score))) ? Number(prj.max_score) : 20;
+      prjHTML = '<div class="sc-row"><div class="sc-k">팀프로젝트</div><div class="sc-v">' + esc(fmtScore(prj.score)) + ' / ' + esc(fmtScore(pmx)) + '점<br><small>' + (isEarly(sid) ? '면제 학생 기준 반영' : '교수 평가 40% + 학생 평가 60%') + '</small></div></div>';
+    }
+    if(!mid && !prj){
       h += '<div class="sc-note">' + esc(SCORE_RELEASE_NOTE) + '</div>';
+    }else if(!mid){
+      h += prjHTML;
     }else{
       var mx = (mid.max_score != null && isFinite(Number(mid.max_score))) ? Number(mid.max_score) : SCORE_MIDTERM_MAX;
       h += '<div class="sc-row"><div class="sc-k">중간고사</div><div class="sc-v">' + esc(fmtScore(mid.score)) + ' / ' + esc(fmtScore(mx)) + '점<br><small>맞힌 개수 ' + esc(fmtScore(mid.correct)) + '/' + SCORE_MIDTERM_Q + '</small></div></div>';
       var rs = reportScoreOf(sid);
       h += '<div class="sc-row"><div class="sc-k">실험 결과보고서</div><div class="sc-v">' + fmtScore(rs.pts) + ' / ' + fmtScore(rs.max) + '점<br><small>' + (rs.early ? '면제 학생 기준 반영' : '제출 ' + rs.sub + '개 · 작성 중 ' + rs.draft + '개') + '</small></div></div>';
+      h += prjHTML;
     }
   }
   return h + '</div>';
@@ -2797,7 +2807,7 @@ function projectStepBody(st, viewOnlyProf){
     b += '<li>🎥 <b>발표</b> — 조별로 <b>4~5분 영상</b>을 만들어 발표해요.</li>';
     b += '<li>🧩 <b>사례는 겹치지 않게</b> — 9개 조가 모두 다른 사례를 해요.</li>';
     b += '<li>🗓️ <b>일정</b> — 10주차(10/28) 안내 → 11주차(11/4) 주제 선정서 → 13주차(11/25) 진행 이야기 → 14주차(12/2) 영상 발표</li>';
-    b += '<li>📊 <b>평가</b> — 프로젝트 점수는 <b>20점</b>이에요. <b>교수 평가 40% + 학생 평가 60%</b>로 정해요. 학생 평가는 각자 앱에서 <b>다른 조</b>를 평가해요(우리 조는 평가하지 않아요).</li>';
+    b += '<li>📊 <b>평가</b> — 프로젝트 점수는 <b>20점</b>이에요. <b>교수 평가 40% + 학생 평가 60%</b>로 정해요. ' + (EVAL_PAPER ? '학생 평가는 수업 시간에 종이 평가표로 <b>다른 조</b>를 평가해요(우리 조는 평가하지 않아요).' : '학생 평가는 각자 앱에서 <b>다른 조</b>를 평가해요(우리 조는 평가하지 않아요).') + '</li>';
     b += '</ul>';
     b += '<div class="ps-todo none">이번 주에 따로 작성하거나 낼 것은 없어요. <b>우리 조가 어떤 사례를 할지 생각해 오세요.</b></div>';
   }else if(st.id === "p11"){
@@ -2819,7 +2829,7 @@ function projectStepBody(st, viewOnlyProf){
     b += '<ul><li>교수님과 <b>진행 상황</b>을 이야기해요.</li><li><b>평가 방법</b>은 교수님이 직접 안내해요.</li></ul>';
     b += '<div class="ps-todo none">학생이 따로 작성할 것은 없어요.</div>';
   }else if(st.id === "p14"){
-    b += '<ul><li>최종 <b>영상 파일</b>은 따로 제출해요(방법과 기한은 따로 안내해요).</li><li>그 파일로 영상을 함께 보고, 학생 각자 앱에서 평가해요(우리 조는 제외).</li></ul>';
+    b += '<ul><li>최종 <b>영상 파일</b>은 따로 제출해요(방법과 기한은 따로 안내해요).</li><li>' + (EVAL_PAPER ? '영상을 함께 보고, 수업 시간에 종이 평가표로 평가했어요(우리 조는 제외).' : '그 파일로 영상을 함께 보고, 학생 각자 앱에서 평가해요(우리 조는 제외).') + '</li></ul>';
     if(EVAL_FORM){
       if(viewOnlyProf || state.role === "prof"){
         b += '<button class="btn primary center" type="button" data-go="evalprof">🎬 영상 평가 현황 보기</button>';
@@ -2827,6 +2837,9 @@ function projectStepBody(st, viewOnlyProf){
         b += '<div class="ps-todo none">' + esc(EARLY_PROJ_MSG) + '</div>';
       }else if(!tfTeam()){
         b += '<div class="ps-todo none">조가 없어 평가하지 않아요.</div>';
+      }else if(EVAL_PAPER){
+        if(SCORE_PROJECT && window.GLR && GLR.on) scoresLoad();
+        b += '<div class="ps-todo none">' + (SCORE_PROJECT && scoreRowOf(state.studentId, "project") ? '우리 조 프로젝트 점수는 홈의 「내 점수」에서 볼 수 있어요.' : '앱에서 따로 할 것은 없어요.') + '</div>';
       }else{
         b += '<button class="btn primary center" type="button" id="evGo" style="margin-top:8px">🎬 영상 평가하기</button>';
         setTimeout(function(){ var g = $("evGo"); if(g) g.onclick = function(){ EV.tid = ""; EV.my = null; EV.err = ""; go("eval"); }; }, 0);
@@ -5177,6 +5190,10 @@ RENDER.profweek = function(){ profFull("week"); };
  *   · 합산식: F = 0.4 × P(교수 합계) + 0.6 × S(다른 조 학생 합계의 단순 평균), 프로젝트 점수 = F × 0.2. 40:60 은 고정(화면에 바꾸는 칸 없음).
  * ========================================================================*/
 var EVAL_FORM = true;
+/* O-1098: 14주 학생 평가를 종이 평가표로 진행 — 앱의 학생 평가 입력·제출 현황·미제출 명단을 숨긴다. false면 예전 그대로. */
+var EVAL_PAPER = true;
+var EVP_SC_TRIED = false;   /* O-1099: 영상 평가 현황에 들어온 뒤 gl_scores 를 한 번 받았는가 */
+if(EVAL_PAPER){ PROJECT_STEPS.forEach(function(st){ if(st.id === "p14"){ st.title = "영상 발표 · 종이 평가"; st.desc = "영상을 함께 보고, 수업 시간에 종이 평가표로 다른 조를 평가해요"; } }); }
 var EV_KEYS = ["c1", "c2", "c3", "c4", "c5"];
 var EV_LEVEL_NAMES = { 20:"매우 우수", 15:"우수", 10:"보통", 5:"미흡" };
 var EV = { my:null, err:"", loading:false, tid:"", draft:null, dirty:false, saving:false, offline:false, fromLocal:false, onlineBound:false };
@@ -5249,6 +5266,7 @@ RENDER.eval = function(){
   if(state.role === "prof"){
     sc.innerHTML = back + '<div class="tf-note">교수님은 <b>평가 현황</b>에서 볼 수 있어요.</div><button class="btn primary center" type="button" data-go="evalprof">🎬 평가 현황 보기</button>'; bindGo(sc); return;
   }
+  if(EVAL_PAPER){ sc.innerHTML = back + '<div class="tf-note">영상 평가는 수업 시간에 종이 평가표로 진행했어요. 앱에서 따로 할 것은 없어요.</div>'; bindGo(sc); return; }
   if(meIsEarly()){ sc.innerHTML = back + '<div class="tf-note">' + esc(EARLY_PROJ_MSG) + '</div>'; bindGo(sc); return; }
   if(!(window.GLR && GLR.on)){ sc.innerHTML = back + '<div class="tf-note amber">서버에 연결되어 있을 때만 평가할 수 있어요.</div>'; bindGo(sc); return; }
   if(EV.my === null && !EV.err){
@@ -5412,13 +5430,29 @@ function evpLoad(done){
     if(done) done();
   }, function(err){ EVP.loading = false; EVP.err = evErrText(err); if(done) done(); });
 }
+/* O-1099: 그 조의 프로젝트 점수 = gl_scores exam='project' 줄에서 면제가 아닌 조원의 값. 같으면 {v,max}, 다르면 {diff:true}, 줄이 없으면 null */
+function evpProjHas(){ return !!(SCORE_PROJECT && SCORES && SCORES.st === "ok" && SCORES.rows.some(function(x){ return x && x.exam === "project"; })); }
+function evpProjOf(t){
+  if(!evpProjHas()) return null;
+  var tm = loadTeams().filter(function(x){ return String(x.no) === String(t.no); })[0]; if(!tm) return null;
+  var vals = [], mx = 20;
+  tm.members.forEach(function(sid){
+    if(isEarly(sid)) return;
+    var r = scoreRowOf(sid, "project"); if(!r || !isFinite(Number(r.score))) return;
+    vals.push(Number(r.score)); if(r.max_score != null && isFinite(Number(r.max_score))) mx = Number(r.max_score);
+  });
+  if(!vals.length) return null;
+  return vals.every(function(v){ return v === vals[0]; }) ? { v:vals[0], max:mx } : { diff:true };
+}
+function evpProjText(t){ var pj = evpProjOf(t); return !pj ? "" : (pj.diff ? "확인 필요" : fmtScore(pj.v) + " / " + fmtScore(pj.max)); }
 function evpFlagText(f){ return { inactive:"활동 0명 — 평가 안 함", prof_incomplete:"교수 평가 미완", no_students:"학생 평가 없음" }[f] || f; }
 function evpTeamLine(t, closed){
   var h = '<div class="ev-trow" role="button" tabindex="0" data-evpt="' + esc(t.id) + '"><div class="ev-t1"><b>' + esc(t.no) + '조</b><span class="small">활동 ' + t.active + '/' + t.all + '명' + (t.out ? ' (면제 ' + t.out + ')' : '') + '</span>';
-  (t.flags || []).forEach(function(f){ h += '<span class="tf-pill ' + (f === "inactive" ? '' : 'amber') + '">' + esc(evpFlagText(f)) + '</span>'; });
+  (t.flags || []).forEach(function(f){ if(EVAL_PAPER && f === "no_students") return; h += '<span class="tf-pill ' + (f === "inactive" ? '' : 'amber') + '">' + esc(evpFlagText(f)) + '</span>'; });
   h += '</div>';
   if(t.active > 0){
-    if(closed) h += '<div class="ev-t2"><span>교수 <b>' + (t.prof_total == null ? '—' : t.prof_total) + '</b></span><span>학생 <b>' + fmt1(t.s_avg) + '</b> <span class="small">(' + t.s_n + '명)</span></span><span>합산 <b>' + fmt1(t.f) + '</b></span><span class="ev-q">20점 <b>' + fmt1(t.q20) + '</b></span></div>';
+    if(EVAL_PAPER){ var pjt = evpProjText(t); h += '<div class="ev-t2"><span>교수 <b>' + (t.prof_total == null ? '—' : t.prof_total) + '</b></span>' + (pjt ? '<span>프로젝트 점수 <b>' + esc(pjt) + '</b>' + (evpProjOf(t) && evpProjOf(t).diff ? ' <span class="small">(조원 점수가 서로 달라요)</span>' : '') + '</span>' : '') + '</div>'; }
+    else if(closed) h += '<div class="ev-t2"><span>교수 <b>' + (t.prof_total == null ? '—' : t.prof_total) + '</b></span><span>학생 <b>' + fmt1(t.s_avg) + '</b> <span class="small">(' + t.s_n + '명)</span></span><span>합산 <b>' + fmt1(t.f) + '</b></span><span class="ev-q">20점 <b>' + fmt1(t.q20) + '</b></span></div>';
     else h += '<div class="ev-t2"><span>교수 <b>' + (t.prof_total == null ? '—' : t.prof_total) + '</b></span><span>학생 제출 <b>' + t.s_n + '</b>명</span><span class="small">학생 점수·합산은 마감하면 보여요</span></div>';
   }
   h += '</div>';
@@ -5426,6 +5460,11 @@ function evpTeamLine(t, closed){
 }
 function evpCopyText(){
   var res = EVP.res; if(!res) return "";
+  if(EVAL_PAPER){
+    var pl = ["조\t활동 인원\t교수(100)\t프로젝트 점수(20)"];
+    res.teams.forEach(function(t){ var pj = evpProjOf(t); pl.push([t.no + "조", t.active + "/" + t.all, t.prof_total == null ? "" : t.prof_total, !pj ? "" : (pj.diff ? "확인 필요" : fmtScore(pj.v))].join("\t")); });
+    return pl.join("\n");
+  }
   var lines = ["조\t활동 인원\t교수(100)\t학생 평균(100)\t학생 수\t합산(100)\t프로젝트 점수(20)"];
   res.teams.forEach(function(t){
     lines.push([t.no + "조", t.active + "/" + t.all, t.prof_total == null ? "" : t.prof_total, (!res.closed || t.s_avg == null || t.active === 0) ? "" : fmt1(t.s_avg), t.active === 0 ? "" : t.s_n, t.f == null ? "" : fmt1(t.f), t.q20 == null ? "" : fmt1(t.q20)].join("\t"));
@@ -5479,6 +5518,14 @@ RENDER.evalprof = function(){
   var res = EVP.res, stepOpen = projectStepOpen("p14"), dl = evpClosedLocal(), closedLocal = !!(dl && dl.getTime() <= Date.now());
   h += '<h2 class="sc-h">🎬 영상 평가 현황</h2>';
   if(EVP.err) h += '<div class="tf-note red">' + esc(EVP.err) + ' (아래는 마지막으로 받은 값이에요)</div>';
+  if(EVAL_PAPER){
+    if(SCORE_PROJECT && !EVP_SC_TRIED && window.GLR && GLR.on){ EVP_SC_TRIED = true; scoresLoad(true).then(function(){ if(cur === "evalprof") RENDER.evalprof(); }); }
+    h += '<div class="tf-note">' + (evpProjHas() ? '학생 평가는 수업 시간에 종이 평가표로 진행했어요. 프로젝트 점수(20점) = (교수 평가 × 0.4 + 학생 평가 평균 × 0.6) × 0.2로 계산해 넣었어요.' : '학생 평가는 수업 시간에 종이 평가표로 진행했어요. 이 화면에는 교수 평가만 있어요. 프로젝트 점수(20점)는 종이 평가 결과와 합쳐 따로 계산해요.') + '</div>';
+    h += '<div class="tf-btns" style="margin-bottom:10px">';
+    h += '<button class="btn sm ' + (stepOpen ? 'ghost' : 'primary') + ' center" type="button" data-weekopen="p14" data-to="' + (stepOpen ? '0' : '1') + '">' + (stepOpen ? '4단계 닫기' : '4단계 시작(열기)') + '</button>';
+    h += '<button class="btn sm ghost center" type="button" id="evpRefresh">새로고침</button></div>';
+    h += '<div class="tf-btns" style="margin-bottom:8px"><button class="btn sm center" type="button" id="evpCopy">표 복사</button></div>';
+  }else{
   var state1 = !stepOpen ? '4단계가 아직 닫혀 있어요 — 학생에게 안 보여요' : (closedLocal ? '🔒 마감됨 — 학생은 더 고칠 수 없어요' : '열려 있어요 — 학생이 평가·수정할 수 있어요');
   h += '<div class="tf-note ' + (stepOpen && !closedLocal ? '' : 'amber') + '">학생에게: <b>' + esc(state1) + '</b><br><span class="small">서버 기준: ' + (res.open ? '저장 가능' : '저장 불가(닫힘·마감)') + '</span></div>';
   h += '<div class="tf-btns" style="margin-bottom:10px">';
@@ -5489,6 +5536,7 @@ RENDER.evalprof = function(){
   if(!res.closed) h += '<div class="tf-note amber">학생 평균·합산·20점 환산은 <b>마감하면 보여요</b>. 열려 있는 동안 점수가 보이면 누가 몇 점을 줬는지 짐작할 수 있어서 서버가 숨겨요. 학생 제출 수와 미제출 명단은 지금도 볼 수 있어요.</div>';
   h += '<div class="small" style="margin:0 0 8px">합산 = 교수 평가 40% + 학생 평가 60%(다른 조 학생 합계의 평균) · 프로젝트 점수 = 합산 × 0.2 (20점 만점). 비율은 고정이에요.</div>';
   h += '<div class="tf-btns" style="margin-bottom:8px"><button class="btn sm center" type="button" id="evpCopy">표 복사</button></div>' + (res.closed ? '' : '<div class="small" style="margin:-4px 0 8px">※ 마감 전에는 표에 교수 평가만 채워져요.</div>');
+  }
   h += '<div class="ev-list">';
   res.teams.forEach(function(t){
     h += evpTeamLine(t, !!res.closed);
@@ -5503,6 +5551,9 @@ RENDER.evalprof = function(){
     }
   });
   h += '</div>';
+  if(EVAL_PAPER){
+    h += '<p class="small" style="margin-top:10px">※ 활동 인원 = 조원 − 면제 학생. 표를 누르면 교수 평가를 입력해요.</p>';
+  }else{
   h += '<h3 class="sc-h" style="font-size:16px;margin:14px 0 6px">미제출 학생 ' + (res.missing || []).length + '명</h3>';
   if(!(res.missing || []).length) h += '<div class="tf-note">평가할 조를 모두 제출했어요 ✓</div>';
   else{
@@ -5510,6 +5561,7 @@ RENDER.evalprof = function(){
     h += '<div class="tf-btns" style="margin-top:8px"><button class="btn sm center" type="button" id="evpCopyMiss">명단 복사</button></div>';
   }
   h += '<p class="small" style="margin-top:10px">※ 조기 취업(면제) 학생은 평가에 참여하지 않아요. 면제 학생 본인의 프로젝트 점수는 <b>해당 없음</b>이고, 성적 반영은 교수님이 정해요.<br>※ 누가 몇 점을 줬는지는 교수님께도 보이지 않아요(익명). 면제로 바뀐 학생이 이미 낸 평가는 지워지지 않고 계산에서만 빠져요(면제를 풀면 다시 들어가요).<br>※ 활동 인원 = 조원 − 면제 학생. 표를 누르면 교수 평가를 입력해요.</p>';
+  }
   sc.innerHTML = h; bindGo(sc); bindWeekOpen(sc);
   sc.querySelectorAll("[data-evpt]").forEach(function(tr){
     tr.onclick = function(){ var id = tr.getAttribute("data-evpt"); EVP.open = (EVP.open === id) ? "" : id; RENDER.evalprof(); };
@@ -5525,7 +5577,7 @@ RENDER.evalprof = function(){
       evpSave(tid);
     };
   });
-  if($("evpRefresh")) $("evpRefresh").onclick = function(){ evpLoad(function(){ RENDER.evalprof(); toast("새로 불러왔어요."); }); };
+  if($("evpRefresh")) $("evpRefresh").onclick = function(){ if(EVAL_PAPER && SCORE_PROJECT) EVP_SC_TRIED = false; evpLoad(function(){ RENDER.evalprof(); toast("새로 불러왔어요."); }); };
   if($("evpCopy")) $("evpCopy").onclick = function(){ evpCopy(evpCopyText(), "복사했어요. 문서나 스프레드시트에 붙여넣으세요."); };
   if($("evpCopyMiss")) $("evpCopyMiss").onclick = function(){ evpCopy(evpMissingText(), "미제출 명단을 복사했어요."); };
   var setDl = function(on){
@@ -8678,7 +8730,7 @@ function uxTodos(){
     }else if(server && TF.peekFail) rows.push({ ic:"📝", t:"프로젝트 상태", d:"확인하지 못했어요 · 눌러서 다시 확인", gray:true, fn:function(){ TF.peekAt = 0; TF.peekFail = false; tfPeek(); RENDER.home(); } });
   }
   /* 4 영상 평가 */
-  if(EVAL_FORM && server && team && projectStepOpen("p14")){
+  if(EVAL_FORM && !EVAL_PAPER && server && team && projectStepOpen("p14")){
     if(EV.my && !EV.my.reason && !Array.isArray(EV.my.teams)){
       rows.push({ ic:"🎬", t:"영상 평가 상태", d:"확인하지 못했어요 · 눌러서 다시 확인", gray:true, fn:function(){ EV.err = ""; EV.my = null; UX.evAt = 0; RENDER.home(); } });
     }else if(EV.my && EV.my.teams && !EV.my.reason){
@@ -8731,7 +8783,7 @@ function uxHome(){
   var warnTop = tlWarn && (teamLocked() || loadTeams().length >= TEAM_MAX);   /* 확정 뒤·조 마감 뒤 조 없음 = 경고 줄. 확정 전 조 없음은 아래 「조 만들기」 줄이 맡는다 */
   if(warnTop) h += tl;
   if(TOPIC_FORM && window.GLR && GLR.on && teamOf(state.studentId) && projectStepOpen("p11")) setTimeout(tfPeek, 0);
-  if(EVAL_FORM && window.GLR && GLR.on && !meIsEarly() && teamOf(state.studentId) && projectStepOpen("p14") && !EV.loading && Date.now() - UX.evAt > 60000 && (EV.my === null || EV.my)){
+  if(EVAL_FORM && !EVAL_PAPER && window.GLR && GLR.on && !meIsEarly() && teamOf(state.studentId) && projectStepOpen("p14") && !EV.loading && Date.now() - UX.evAt > 60000 && (EV.my === null || EV.my)){
     UX.evAt = Date.now(); evLoad(function(){ if(cur === "home") RENDER.home(); });
   }
   uxFsAuto();
