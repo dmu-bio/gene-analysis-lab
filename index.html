@@ -1110,7 +1110,7 @@ var TEST_OPEN_ALL = false;  /* 테스트용 날짜 잠금 해제. 실제 수업/
  *      형식: YYYYMMDDNN(날짜 + 그날 순번 2자리). 숫자가 클수록 새 버전.
  *      배포 전 확인: `python bump_build.py --check` (둘이 다르면 오류로 멈춘다).
  * ========================================================================*/
-var APP_BUILD = "2026120805";
+var APP_BUILD = "2026120901";
 
 /* ==========================================================================
  * 활성 주차 — 지금은 2주차(w02 · 세포배양)만 열려 있다.
@@ -1384,6 +1384,9 @@ function projectCurIndex(){
   return c;
 }
 var EARLY_PROJ_MSG = "조기 취업으로 팀프로젝트는 하지 않아요 (실습은 그대로 해요)";
+/* O-1117: 면제이면서 조에 속한 학생(프로젝트 점수가 조 점수로 반영됨)에게는 「하지 않아요」 문구가 맞지 않는다 — 조가 없는 면제 학생만 기존 문구 */
+var EARLY_PROJ_MSG_TEAM = "조기 취업 면제 학생이에요. 팀프로젝트는 우리 조 점수로 반영돼요 (실습은 그대로 해요)";
+function earlyProjMsg(){ var s = state && state.studentId; return (s && teamOf(String(s))) ? EARLY_PROJ_MSG_TEAM : EARLY_PROJ_MSG; }
 
 var storageOk = true;
 var state = null;
@@ -2521,7 +2524,7 @@ function scoreCardHTML(){
     var prjHTML = "";
     if(prj){
       var pmx = (prj.max_score != null && isFinite(Number(prj.max_score))) ? Number(prj.max_score) : 20;
-      prjHTML = '<div class="sc-row"><div class="sc-k">팀프로젝트</div><div class="sc-v">' + esc(fmtScore(prj.score)) + ' / ' + esc(fmtScore(pmx)) + '점<br><small>' + (isEarly(sid) ? '면제 학생 기준 반영' : '교수 평가 40% + 학생 평가 60%') + '</small></div></div>';
+      prjHTML = '<div class="sc-row"><div class="sc-k">팀프로젝트</div><div class="sc-v">' + esc(fmtScore(prj.score)) + ' / ' + esc(fmtScore(pmx)) + '점<br><small>' + (isEarly(sid) && !teamOf(String(sid)) ? '면제 학생 기준 반영' : '교수 평가 40% + 학생 평가 60%') + '</small></div></div>';
     }
     if(!mid && !prj){
       h += '<div class="sc-note">' + esc(SCORE_RELEASE_NOTE) + '</div>';
@@ -2767,7 +2770,7 @@ RENDER.home = function(){
   if(early){
     h += '<button class="bigcard bc-proj off" type="button" id="homeProj" aria-disabled="true"><div class="bc-ic" aria-hidden="true">🎬</div><div class="bc-t">프로젝트</div>';
     h += '<p class="bc-d">유전공학 최신 사례 조별 영상 발표</p>';
-    h += '<p class="bc-d" style="margin-top:8px;font-weight:700;color:var(--tx)">' + esc(EARLY_PROJ_MSG) + '</p></button>';
+    h += '<p class="bc-d" style="margin-top:8px;font-weight:700;color:var(--tx)">' + esc(earlyProjMsg()) + '</p></button>';
   }else{
     var pst = (warnTop && !isProf) ? { t: (loadTeams().length >= TEAM_MAX ? '수업 시간에 조를 안내해 드려요' : '먼저 우리 조를 만들어 주세요'), c: 'a' } : { t: curSt.no + '단계 열림 · ' + curSt.title, c: '' };
     h += '<button class="bigcard bc-proj" type="button" id="homeProj"><div class="bc-ic" aria-hidden="true">🎬</div><div class="bc-t">프로젝트</div>';
@@ -2787,7 +2790,7 @@ RENDER.home = function(){
   sc.innerHTML = h;
   if($("homeLab")) $("homeLab").onclick = function(){ go("labs"); };
   if($("homeProj")) $("homeProj").onclick = function(){
-    if(early){ toast(EARLY_PROJ_MSG); return; }
+    if(early){ toast(earlyProjMsg()); return; }
     go("project");
   };
   if($("homeLogout")) $("homeLogout").onclick = logout;
@@ -2816,7 +2819,7 @@ function projectStepBody(st, viewOnlyProf){
       if(viewOnlyProf || state.role === "prof"){
         b += '<button class="btn primary center" type="button" data-go="topicsprof">📝 주제 선정서 현황 보기</button>';
       }else if(meIsEarly()){
-        b += '<div class="ps-todo none">' + esc(EARLY_PROJ_MSG) + '</div>';
+        b += '<div class="ps-todo none">' + esc(earlyProjMsg()) + '</div>';
       }else{
         b += tfPeekLine();
         b += '<button class="btn primary center" type="button" data-go="topic" style="margin-top:8px">📝 주제 선정서 쓰기 · 보기</button>';
@@ -2834,7 +2837,7 @@ function projectStepBody(st, viewOnlyProf){
       if(viewOnlyProf || state.role === "prof"){
         b += '<button class="btn primary center" type="button" data-go="evalprof">🎬 영상 평가 현황 보기</button>';
       }else if(meIsEarly()){
-        b += '<div class="ps-todo none">' + esc(EARLY_PROJ_MSG) + '</div>';
+        b += '<div class="ps-todo none">' + esc(earlyProjMsg()) + '</div>';
       }else if(!tfTeam()){
         b += '<div class="ps-todo none">조가 없어 평가하지 않아요.</div>';
       }else if(EVAL_PAPER){
@@ -2856,7 +2859,7 @@ RENDER.project = function(){
   var sc = $("sc-project");
   var h = "";
   if(state.role === "student" && meIsEarly()){
-    h += '<div class="card"><h3>🎬 팀프로젝트</h3><p class="muted">' + esc(EARLY_PROJ_MSG) + '</p></div>';
+    h += '<div class="card"><h3>🎬 팀프로젝트</h3><p class="muted">' + esc(earlyProjMsg()) + '</p></div>';
     h += '<button class="btn sm ghost" type="button" data-go="home" style="text-align:left">← 처음 화면으로</button>';
     sc.innerHTML = h; bindGo(sc); return;
   }
@@ -3322,7 +3325,7 @@ RENDER.topic = function(){
   if(state.role === "prof"){
     h += '<div class="tf-note">교수님은 <b>주제 선정서 9조 현황</b>에서 조별 글을 볼 수 있어요.</div><button class="btn primary center" type="button" data-go="topicsprof">📝 9조 현황 보기</button>'; return fin();
   }
-  if(meIsEarly()){ h += '<div class="tf-note">' + esc(EARLY_PROJ_MSG) + '</div>'; return fin(); }
+  if(meIsEarly()){ h += '<div class="tf-note">' + esc(earlyProjMsg()) + '</div>'; return fin(); }
   if(!(window.GLR && GLR.on)){ h += '<div class="tf-note amber">주제 선정서는 서버에 연결되어 있을 때만 쓸 수 있어요. 잠시 뒤 앱을 새로고침해 주세요.</div>'; return fin(); }
   var t = tfTeam();
   if(!t){ h += '<div class="tf-note amber">먼저 우리 조가 있어야 주제 선정서를 쓸 수 있어요.</div><button class="btn primary center" type="button" data-go="team">우리 조 만들기 →</button>'; return fin(); }
@@ -5267,7 +5270,7 @@ RENDER.eval = function(){
     sc.innerHTML = back + '<div class="tf-note">교수님은 <b>평가 현황</b>에서 볼 수 있어요.</div><button class="btn primary center" type="button" data-go="evalprof">🎬 평가 현황 보기</button>'; bindGo(sc); return;
   }
   if(EVAL_PAPER){ sc.innerHTML = back + '<div class="tf-note">영상 평가는 수업 시간에 종이 평가표로 진행했어요. 앱에서 따로 할 것은 없어요.</div>'; bindGo(sc); return; }
-  if(meIsEarly()){ sc.innerHTML = back + '<div class="tf-note">' + esc(EARLY_PROJ_MSG) + '</div>'; bindGo(sc); return; }
+  if(meIsEarly()){ sc.innerHTML = back + '<div class="tf-note">' + esc(earlyProjMsg()) + '</div>'; bindGo(sc); return; }
   if(!(window.GLR && GLR.on)){ sc.innerHTML = back + '<div class="tf-note amber">서버에 연결되어 있을 때만 평가할 수 있어요.</div>'; bindGo(sc); return; }
   if(EV.my === null && !EV.err){
     sc.innerHTML = back + '<div class="tf-note">불러오는 중이에요…</div>'; bindGo(sc);
@@ -8793,7 +8796,7 @@ function uxHome(){
   var shown = rows.slice(0, 4 - (fsOpen ? 1 : 0)), more = rows.length - shown.length;
   var main = "";
   if(meIsEarly()){
-    main += '<div class="ux-sec"><div class="ux-sh">지금 할 일</div><p class="ux-zero">' + esc(EARLY_PROJ_MSG) + '</p></div>' + fsHomeHTML();
+    main += '<div class="ux-sec"><div class="ux-sh">지금 할 일</div><p class="ux-zero">' + esc(earlyProjMsg()) + '</p></div>' + fsHomeHTML();
   }else{
     if(n === 0 && score){ main += score; scoreDone = true; }
     main += '<div class="ux-sec"><div class="ux-sh">지금 할 일 <small>' + n + '건</small></div>';
