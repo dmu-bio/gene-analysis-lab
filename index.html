@@ -2518,6 +2518,10 @@ var SCORE_SO_FAR_NOTE = "출석을 제외한 현재까지의 점수예요. 최�
    다섯 항목(출석·중간·보고서·프로젝트·기말)이 모두 확정됐을 때만 「최종 점수」라 부른다. 끄려면 false */
 var SCORE_ATTENDANCE = true, SCORE_ATT_MAX = 20;
 var SCORE_FINAL_NOTE = "출석까지 반영한 최종 점수예요.";
+/* 보고서 점수는 이 기기에 내려받아 둔 사본(localStorage)으로 계산한다. 사본은 로그인(GLR.loadAll)이 끝나야 서버와 맞춰지고, 그때 GLR.ready 가 true 가 된다.
+   ready 가 아닌데(서버 접속 실패로 이 기기 저장으로 임시 전환된 경우 등) 점수 카드가 그려지면 보고서 점수가 서버보다 낮게 나올 수 있다 → 합계를 보류한다.
+   기본은 출석 줄이 내려온 뒤(최종 점수 표시)에만 적용. true 로 바꾸면 출석 줄이 없을 때의 「현재까지 합계」에도 적용한다. */
+var SCORE_HOLD_UNSYNCED_ALWAYS = false;
 var SCORE_ATT_SO_FAR_NOTE = "출석까지 반영한 현재까지의 점수예요.";
 function scoreFinalOf(sid){
   if(meIsEarly()) return { st:"ok", pts:SCORE_FINAL_MAX, sm:"면제 학생 기준 반영" };
@@ -2562,7 +2566,11 @@ function scoreCardHTML(){
       var mx = (mid.max_score != null && isFinite(Number(mid.max_score))) ? Number(mid.max_score) : SCORE_MIDTERM_MAX;
       h += '<div class="sc-row"><div class="sc-k">중간고사</div><div class="sc-v">' + esc(fmtScore(mid.score)) + ' / ' + esc(fmtScore(mx)) + '점<br><small>맞힌 개수 ' + esc(fmtScore(mid.correct)) + '/' + SCORE_MIDTERM_Q + '</small></div></div>';
       var rs = reportScoreOf(sid);
-      h += '<div class="sc-row"><div class="sc-k">실험 결과보고서</div><div class="sc-v">' + fmtScore(rs.pts) + ' / ' + fmtScore(rs.max) + '점<br><small>' + (rs.early ? '면제 학생 기준 반영' : '제출 ' + rs.sub + '개 · 작성 중 ' + rs.draft + '개') + '</small></div></div>';
+      var att = SCORE_ATTENDANCE ? scoreRowOf(sid, "attendance") : null;
+      if(att && !isFinite(Number(att.score))) att = null;   /* 점수가 숫자가 아니면 줄이 없는 것으로 본다 */
+      var repHold = !!(window.GLR && GLR.on && GLR.ready !== true && (att || SCORE_HOLD_UNSYNCED_ALWAYS));   /* 이 기기의 보고서 사본이 이번 접속에서 서버와 맞춰졌는지 확인 안 됨 */
+      if(repHold) h += '<div class="sc-row"><div class="sc-k">실험 결과보고서</div><div class="sc-v"><span class="sc-wait">확인하지 못했어요</span><br><button class="btn sm ghost" type="button" onclick="location.reload()">앱 새로고침</button></div></div>';
+      else h += '<div class="sc-row"><div class="sc-k">실험 결과보고서</div><div class="sc-v">' + fmtScore(rs.pts) + ' / ' + fmtScore(rs.max) + '점<br><small>' + (rs.early ? '면제 학생 기준 반영' : '제출 ' + rs.sub + '개 · 작성 중 ' + rs.draft + '개') + '</small></div></div>';
       if(prj) h += prjHTML;
       else if(SCORE_PROJECT) h += '<div class="sc-row"><div class="sc-k">팀프로젝트</div><div class="sc-v"><span class="sc-wait">점수 공개 전이에요</span></div></div>';
       /* 기말(설문) 10점 */
@@ -2573,19 +2581,20 @@ function scoreCardHTML(){
       else finV = '<span class="sc-wait">' + esc(fin.sm || "확인할 수 없어요") + '</span>';
       h += '<div class="sc-row"><div class="sc-k">기말 설문</div><div class="sc-v">' + finV + '</div></div>';
       /* 소계(출석 제외) — 점수가 확정된 항목만 더한다. 공개 전·확인 못 한 항목이 있으면 0으로 치지 않고 말로 알린다 */
-      var att = SCORE_ATTENDANCE ? scoreRowOf(sid, "attendance") : null;
-      if(att && !isFinite(Number(att.score))) att = null;   /* 점수가 숫자가 아니면 줄이 없는 것으로 본다 */
       var amx = att ? ((att.max_score != null && isFinite(Number(att.max_score))) ? Number(att.max_score) : SCORE_ATT_MAX) : 0;
       if(att) h += '<div class="sc-row"><div class="sc-k">출석</div><div class="sc-v">' + esc(fmtScore(att.score)) + ' / ' + esc(fmtScore(amx)) + '점</div></div>';
       var sum = Number(mid.score) + rs.pts + (prj ? Number(prj.score) : 0) + (fin.st === "ok" ? fin.pts : 0) + (att ? Number(att.score) : 0);
       var smax = mx + rs.max + (prj ? ((prj.max_score != null && isFinite(Number(prj.max_score))) ? Number(prj.max_score) : 20) : 0) + (fin.st === "ok" ? SCORE_FINAL_MAX : 0) + amx;
       var isFinal = !!(att && prj && fin.st === "ok" && isFinite(sum));
-      if(fin.st === "ok" && isFinite(sum)){
+      if(repHold){
+        h += '<div class="sc-row sum"><div class="sc-k">현재까지 합계</div><div class="sc-v"><span class="sc-wait">보고서를 확인한 뒤에 보여요</span></div></div>';
+      }else if(fin.st === "ok" && isFinite(sum)){
         h += '<div class="sc-row sum"><div class="sc-k">' + (isFinal ? '최종 점수' : '현재까지 합계') + '</div><div class="sc-v">' + esc(fmtScore(sum)) + ' / ' + esc(fmtScore(smax)) + '점' + (isFinal ? '' : '<br><small>' + (!prj && SCORE_PROJECT ? '팀프로젝트 공개 전' + (att ? '' : ' · ') : '') + (att ? '' : '출석 제외') + '</small>') + '</div></div>';
       }else{
         h += '<div class="sc-row sum"><div class="sc-k">현재까지 합계</div><div class="sc-v"><span class="sc-wait">기말 설문을 확인한 뒤에 보여요</span></div></div>';
       }
-      h += '<div class="sc-foot">' + esc(isFinal ? SCORE_FINAL_NOTE : att ? SCORE_ATT_SO_FAR_NOTE : SCORE_SO_FAR_NOTE) + '</div>';
+      var sumShown = !repHold && fin.st === "ok" && isFinite(sum);
+      if(sumShown || !att) h += '<div class="sc-foot">' + esc(isFinal ? SCORE_FINAL_NOTE : att ? SCORE_ATT_SO_FAR_NOTE : SCORE_SO_FAR_NOTE) + '</div>';   /* 출석이 있고 합계를 못 보여 주는 상태에서는 안내문도 숨긴다 */
     }
   }
   return h + '</div>';
