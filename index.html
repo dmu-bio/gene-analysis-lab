@@ -2520,8 +2520,8 @@ var SCORE_ATTENDANCE = true, SCORE_ATT_MAX = 20;
 var SCORE_FINAL_NOTE = "출석까지 반영한 최종 점수예요.";
 /* 보고서 점수는 이 기기에 내려받아 둔 사본(localStorage)으로 계산한다. 사본은 로그인(GLR.loadAll)이 끝나야 서버와 맞춰지고, 그때 GLR.ready 가 true 가 된다.
    ready 가 아닌데(서버 접속 실패로 이 기기 저장으로 임시 전환된 경우 등) 점수 카드가 그려지면 보고서 점수가 서버보다 낮게 나올 수 있다 → 합계를 보류한다.
-   기본은 출석 줄이 내려온 뒤(최종 점수 표시)에만 적용. true 로 바꾸면 출석 줄이 없을 때의 「현재까지 합계」에도 적용한다. */
-var SCORE_HOLD_UNSYNCED_ALWAYS = false;
+   true(O-1237 확정): 출석 줄이 없을 때의 「현재까지 합계」에도 적용한다. false 로 바꾸면 출석 줄이 내려온 뒤(최종 점수 표시)에만 적용. */
+var SCORE_HOLD_UNSYNCED_ALWAYS = true;
 var SCORE_ATT_SO_FAR_NOTE = "출석까지 반영한 현재까지의 점수예요.";
 function scoreFinalOf(sid){
   if(meIsEarly()) return { st:"ok", pts:SCORE_FINAL_MAX, sm:"면제 학생 기준 반영" };
