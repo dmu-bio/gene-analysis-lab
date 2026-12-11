@@ -95,6 +95,10 @@ p.sc-p{color:var(--tx2);font-size:14.5px;margin:0 0 16px}
 .scorecard .sc-v small{font-size:12.5px;font-weight:600;color:var(--tx2)}
 .scorecard .sc-note{font-size:13px;color:var(--tx2);line-height:1.55}
 .scorecard .sc-fail{font-size:13.5px;color:var(--red);font-weight:700}
+.scorecard .sc-row.sum{border-top:2px solid var(--line2)}
+.scorecard .sc-row.sum .sc-k{color:var(--tx)}
+.scorecard .sc-v .sc-wait{font-size:13px;font-weight:600;color:var(--tx2)}
+.scorecard .sc-foot{margin-top:6px;padding-top:8px;border-top:1px dashed var(--line);font-size:12.5px;color:var(--tx2);line-height:1.55}
 .muted{color:var(--tx2);font-size:14px}
 .small{font-size:13px;color:var(--tx3)}
 .src{font-size:12px;color:var(--tx3);margin-top:8px;border-top:1px dashed var(--line2);padding-top:7px}
@@ -1110,7 +1114,7 @@ var TEST_OPEN_ALL = false;  /* 테스트용 날짜 잠금 해제. 실제 수업/
  *      형식: YYYYMMDDNN(날짜 + 그날 순번 2자리). 숫자가 클수록 새 버전.
  *      배포 전 확인: `python bump_build.py --check` (둘이 다르면 오류로 멈춘다).
  * ========================================================================*/
-var APP_BUILD = "2026120902";
+var APP_BUILD = "2026121201";
 
 /* ==========================================================================
  * 활성 주차 — 지금은 2주차(w02 · 세포배양)만 열려 있다.
@@ -2507,6 +2511,26 @@ function reportScoreOf(sid){
   });
   return r;
 }
+/* O-1236: 기말(설문) 10점 — 제출 10 / 면제 10 / 미제출 0. 서버 gl_final_my 의 status 로만 판단하고, 못 받았으면 0점이 아니라 「모름」으로 둔다. 점수는 학생 기기 밖으로 나가지 않는다 */
+var SCORE_FINAL_MAX = 10;
+var SCORE_SO_FAR_NOTE = "출석을 제외한 현재까지의 점수예요. 최종 점수는 12/14(월) 이후에 볼 수 있어요.";
+function scoreFinalOf(sid){
+  if(meIsEarly()) return { st:"ok", pts:SCORE_FINAL_MAX, sm:"면제 학생 기준 반영" };
+  if(!(typeof fsAvail === "function" && fsAvail())) return { st:"unk", sm:"" };
+  fsGuard();
+  var my = FS.my;
+  if(!my){
+    if(FS.err) return { st:"fail" };
+    if(!FS.loading) setTimeout(function(){ fsLoadMy(function(){ if(state && state.role === "student" && (cur === "home" || cur === "labs") && RENDER[cur]) RENDER[cur](); }); }, 0);
+    return { st:"loading" };
+  }
+  if(my.status === "exempt") return { st:"ok", pts:SCORE_FINAL_MAX, sm:"면제 학생 기준 반영" };
+  if(my.status === "submitted") return { st:"ok", pts:SCORE_FINAL_MAX, sm:"설문 제출 완료" };
+  if(my.status === "none") return { st:"ok", pts:0, sm:"설문 미제출" };
+  return { st:"unk", sm:"교수님께 문의해 주세요" };
+}
+/* 「다시 불러오기」 — 점수 표와 기말 설문 확인을 함께 다시 받는다 */
+function scoreRetryAll(){ scoresLoad(true); if(typeof FS !== "undefined" && FS){ FS.my = null; FS.err = ""; } }
 function scoreCardHTML(){
   if(!(state && state.role === "student" && window.GLR && GLR.on)) return "";
   scoresLoad();
@@ -2534,7 +2558,24 @@ function scoreCardHTML(){
       h += '<div class="sc-row"><div class="sc-k">중간고사</div><div class="sc-v">' + esc(fmtScore(mid.score)) + ' / ' + esc(fmtScore(mx)) + '점<br><small>맞힌 개수 ' + esc(fmtScore(mid.correct)) + '/' + SCORE_MIDTERM_Q + '</small></div></div>';
       var rs = reportScoreOf(sid);
       h += '<div class="sc-row"><div class="sc-k">실험 결과보고서</div><div class="sc-v">' + fmtScore(rs.pts) + ' / ' + fmtScore(rs.max) + '점<br><small>' + (rs.early ? '면제 학생 기준 반영' : '제출 ' + rs.sub + '개 · 작성 중 ' + rs.draft + '개') + '</small></div></div>';
-      h += prjHTML;
+      if(prj) h += prjHTML;
+      else if(SCORE_PROJECT) h += '<div class="sc-row"><div class="sc-k">팀프로젝트</div><div class="sc-v"><span class="sc-wait">점수 공개 전이에요</span></div></div>';
+      /* 기말(설문) 10점 */
+      var fin = scoreFinalOf(sid), finV;
+      if(fin.st === "ok") finV = fmtScore(fin.pts) + ' / ' + fmtScore(SCORE_FINAL_MAX) + '점<br><small>' + esc(fin.sm) + '</small>';
+      else if(fin.st === "loading") finV = '<span class="sc-wait">확인하는 중…</span>';
+      else if(fin.st === "fail") finV = '<span class="sc-wait">확인하지 못했어요</span><br><button class="btn sm ghost" type="button" id="scoreRetry">다시 불러오기</button>';
+      else finV = '<span class="sc-wait">' + esc(fin.sm || "확인할 수 없어요") + '</span>';
+      h += '<div class="sc-row"><div class="sc-k">기말 설문</div><div class="sc-v">' + finV + '</div></div>';
+      /* 소계(출석 제외) — 점수가 확정된 항목만 더한다. 공개 전·확인 못 한 항목이 있으면 0으로 치지 않고 말로 알린다 */
+      var sum = Number(mid.score) + rs.pts + (prj ? Number(prj.score) : 0) + (fin.st === "ok" ? fin.pts : 0);
+      var smax = mx + rs.max + (prj ? ((prj.max_score != null && isFinite(Number(prj.max_score))) ? Number(prj.max_score) : 20) : 0) + (fin.st === "ok" ? SCORE_FINAL_MAX : 0);
+      if(fin.st === "ok" && isFinite(sum)){
+        h += '<div class="sc-row sum"><div class="sc-k">현재까지 합계</div><div class="sc-v">' + esc(fmtScore(sum)) + ' / ' + esc(fmtScore(smax)) + '점<br><small>' + (!prj && SCORE_PROJECT ? '팀프로젝트 공개 전 · ' : '') + '출석 제외</small></div></div>';
+      }else{
+        h += '<div class="sc-row sum"><div class="sc-k">현재까지 합계</div><div class="sc-v"><span class="sc-wait">기말 설문을 확인한 뒤에 보여요</span></div></div>';
+      }
+      h += '<div class="sc-foot">' + esc(SCORE_SO_FAR_NOTE) + '</div>';
     }
   }
   return h + '</div>';
@@ -2710,7 +2751,7 @@ RENDER.labs = function(){
     };
   });
   if($("labsTeamCard")) $("labsTeamCard").onclick = function(){ go("team"); };
-  if($("scoreRetry")) $("scoreRetry").onclick = function(){ scoresLoad(true); RENDER.labs(); };
+  if($("scoreRetry")) $("scoreRetry").onclick = function(){ scoreRetryAll(); RENDER.labs(); };
   if($("logoutBtn")) $("logoutBtn").onclick = logout;
   bindGo(sc);   /* ★ 누락 수정: 교수 미리보기의 '학생 확인 대시보드로'(data-go="profdash") 버튼을 실제로 연결한다 */
 };
@@ -2794,7 +2835,7 @@ RENDER.home = function(){
   };
   if($("homeLogout")) $("homeLogout").onclick = logout;
   if(FINAL_SURVEY && !isProf) fsBindHome(sc);
-  if($("scoreRetry")) $("scoreRetry").onclick = function(){ scoresLoad(true); RENDER.home(); };
+  if($("scoreRetry")) $("scoreRetry").onclick = function(){ scoreRetryAll(); RENDER.home(); };
   bindGo(sc);
 };
 
@@ -8818,7 +8859,7 @@ function uxHome(){
   });
   $("homeLogout").onclick = logout;
   if(FINAL_SURVEY) fsBindHome(sc);
-  if($("scoreRetry")) $("scoreRetry").onclick = function(){ scoresLoad(true); RENDER.home(); };
+  if($("scoreRetry")) $("scoreRetry").onclick = function(){ scoreRetryAll(); RENDER.home(); };
   bindGo(sc);
 }
 
