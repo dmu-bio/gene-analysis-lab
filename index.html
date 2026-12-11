@@ -1114,7 +1114,7 @@ var TEST_OPEN_ALL = false;  /* 테스트용 날짜 잠금 해제. 실제 수업/
  *      형식: YYYYMMDDNN(날짜 + 그날 순번 2자리). 숫자가 클수록 새 버전.
  *      배포 전 확인: `python bump_build.py --check` (둘이 다르면 오류로 멈춘다).
  * ========================================================================*/
-var APP_BUILD = "2026121201";
+var APP_BUILD = "2026121202";
 
 /* ==========================================================================
  * 활성 주차 — 지금은 2주차(w02 · 세포배양)만 열려 있다.
@@ -2514,6 +2514,11 @@ function reportScoreOf(sid){
 /* O-1236: 기말(설문) 10점 — 제출 10 / 면제 10 / 미제출 0. 서버 gl_final_my 의 status 로만 판단하고, 못 받았으면 0점이 아니라 「모름」으로 둔다. 점수는 학생 기기 밖으로 나가지 않는다 */
 var SCORE_FINAL_MAX = 10;
 var SCORE_SO_FAR_NOTE = "출석을 제외한 현재까지의 점수예요. 최종 점수는 12/14(월) 이후에 볼 수 있어요.";
+/* O-1237: 출석 20점 — 서버 gl_scores 의 exam='attendance' 줄(공개 시각 뒤에만 내려옴). 줄이 없으면 화면은 O-1236 그대로(합계 /80·출석 제외). 줄이 오면 「출석」 줄을 보이고,
+   다섯 항목(출석·중간·보고서·프로젝트·기말)이 모두 확정됐을 때만 「최종 점수」라 부른다. 끄려면 false */
+var SCORE_ATTENDANCE = true, SCORE_ATT_MAX = 20;
+var SCORE_FINAL_NOTE = "출석까지 반영한 최종 점수예요.";
+var SCORE_ATT_SO_FAR_NOTE = "출석까지 반영한 현재까지의 점수예요.";
 function scoreFinalOf(sid){
   if(meIsEarly()) return { st:"ok", pts:SCORE_FINAL_MAX, sm:"면제 학생 기준 반영" };
   if(!(typeof fsAvail === "function" && fsAvail())) return { st:"unk", sm:"" };
@@ -2568,14 +2573,19 @@ function scoreCardHTML(){
       else finV = '<span class="sc-wait">' + esc(fin.sm || "확인할 수 없어요") + '</span>';
       h += '<div class="sc-row"><div class="sc-k">기말 설문</div><div class="sc-v">' + finV + '</div></div>';
       /* 소계(출석 제외) — 점수가 확정된 항목만 더한다. 공개 전·확인 못 한 항목이 있으면 0으로 치지 않고 말로 알린다 */
-      var sum = Number(mid.score) + rs.pts + (prj ? Number(prj.score) : 0) + (fin.st === "ok" ? fin.pts : 0);
-      var smax = mx + rs.max + (prj ? ((prj.max_score != null && isFinite(Number(prj.max_score))) ? Number(prj.max_score) : 20) : 0) + (fin.st === "ok" ? SCORE_FINAL_MAX : 0);
+      var att = SCORE_ATTENDANCE ? scoreRowOf(sid, "attendance") : null;
+      if(att && !isFinite(Number(att.score))) att = null;   /* 점수가 숫자가 아니면 줄이 없는 것으로 본다 */
+      var amx = att ? ((att.max_score != null && isFinite(Number(att.max_score))) ? Number(att.max_score) : SCORE_ATT_MAX) : 0;
+      if(att) h += '<div class="sc-row"><div class="sc-k">출석</div><div class="sc-v">' + esc(fmtScore(att.score)) + ' / ' + esc(fmtScore(amx)) + '점</div></div>';
+      var sum = Number(mid.score) + rs.pts + (prj ? Number(prj.score) : 0) + (fin.st === "ok" ? fin.pts : 0) + (att ? Number(att.score) : 0);
+      var smax = mx + rs.max + (prj ? ((prj.max_score != null && isFinite(Number(prj.max_score))) ? Number(prj.max_score) : 20) : 0) + (fin.st === "ok" ? SCORE_FINAL_MAX : 0) + amx;
+      var isFinal = !!(att && prj && fin.st === "ok" && isFinite(sum));
       if(fin.st === "ok" && isFinite(sum)){
-        h += '<div class="sc-row sum"><div class="sc-k">현재까지 합계</div><div class="sc-v">' + esc(fmtScore(sum)) + ' / ' + esc(fmtScore(smax)) + '점<br><small>' + (!prj && SCORE_PROJECT ? '팀프로젝트 공개 전 · ' : '') + '출석 제외</small></div></div>';
+        h += '<div class="sc-row sum"><div class="sc-k">' + (isFinal ? '최종 점수' : '현재까지 합계') + '</div><div class="sc-v">' + esc(fmtScore(sum)) + ' / ' + esc(fmtScore(smax)) + '점' + (isFinal ? '' : '<br><small>' + (!prj && SCORE_PROJECT ? '팀프로젝트 공개 전' + (att ? '' : ' · ') : '') + (att ? '' : '출석 제외') + '</small>') + '</div></div>';
       }else{
         h += '<div class="sc-row sum"><div class="sc-k">현재까지 합계</div><div class="sc-v"><span class="sc-wait">기말 설문을 확인한 뒤에 보여요</span></div></div>';
       }
-      h += '<div class="sc-foot">' + esc(SCORE_SO_FAR_NOTE) + '</div>';
+      h += '<div class="sc-foot">' + esc(isFinal ? SCORE_FINAL_NOTE : att ? SCORE_ATT_SO_FAR_NOTE : SCORE_SO_FAR_NOTE) + '</div>';
     }
   }
   return h + '</div>';
